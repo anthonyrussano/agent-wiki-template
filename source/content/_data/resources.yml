@@ -1,0 +1,7 @@
+favicon: img/dark_folder.png
+repository_url: https://github.com/anthonyrussano/agent-wiki
+branch: main
+content_root: source/content
+new_post_directory: source/content/_posts
+new_post_filename: article-title.md
+new_post_template_file: content/_posts/template

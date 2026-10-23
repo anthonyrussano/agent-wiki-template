@@ -1,0 +1,12 @@
+{
+  "sample_only": true,
+  "site_name": "Example Knowledge Base",
+  "review": {
+    "owner_role": "knowledge steward",
+    "cadence": "to be agreed"
+  },
+  "publishing": {
+    "target": "static site",
+    "state": "not performed"
+  }
+}

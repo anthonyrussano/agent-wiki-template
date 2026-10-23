@@ -1,0 +1,15 @@
+# Fictional Documentation Review
+
+This report was authored for the Agent Wiki Markdown Showcase. It contains no collected data or live verification.
+
+## Scope
+
+Demonstrate a downloadable Markdown file that remains plain text.
+
+## Sample finding
+
+A project overview should link its decisions, meeting notes and canonical procedures.
+
+## Limitations
+
+No external service, deployment or real department was examined.
