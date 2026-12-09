@@ -11,7 +11,6 @@ COPY source/package.json source/package-lock.json ./source/
 RUN npm ci --prefix source
 COPY source/ ./source/
 # Article repository links are also checked in the isolated build stage.
-COPY deploy/README.md ./deploy/README.md
 COPY .agents/skills/ ./.agents/skills/
 COPY tests/skills/ ./tests/skills/
 
