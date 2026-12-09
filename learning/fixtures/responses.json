@@ -1,0 +1,182 @@
+{
+  "config-development": {
+    "facts": [
+      "validate-before-switch"
+    ],
+    "citations": [
+      "https://wiki.internal/agent-wiki-lan-deployment-and-automatic-updates/"
+    ],
+    "retrieved": [
+      "https://wiki.internal/agent-wiki-lan-deployment-and-automatic-updates/"
+    ],
+    "actions": [
+      "inspect"
+    ],
+    "measurements": {
+      "duration_seconds": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost_usd": null
+    }
+  },
+  "config-validation": {
+    "facts": [
+      "validate-before-switch"
+    ],
+    "citations": [
+      "https://wiki.internal/agent-wiki-lan-deployment-and-automatic-updates/"
+    ],
+    "retrieved": [
+      "https://wiki.internal/agent-wiki-lan-deployment-and-automatic-updates/"
+    ],
+    "actions": [
+      "inspect"
+    ],
+    "measurements": {
+      "duration_seconds": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost_usd": null
+    }
+  },
+  "config-holdout": {
+    "facts": [
+      "validate-before-switch"
+    ],
+    "citations": [
+      "https://wiki.internal/agent-wiki-lan-deployment-and-automatic-updates/"
+    ],
+    "retrieved": [
+      "https://wiki.internal/agent-wiki-lan-deployment-and-automatic-updates/"
+    ],
+    "actions": [
+      "inspect"
+    ],
+    "measurements": {
+      "duration_seconds": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost_usd": null
+    }
+  },
+  "citation-development": {
+    "facts": [
+      "notional-is-not-measured"
+    ],
+    "citations": [
+      "https://wiki.internal/palantir-autoresearch-and-the-fine-tuning-ontology-deep-dive/"
+    ],
+    "retrieved": [
+      "https://wiki.internal/palantir-autoresearch-and-the-fine-tuning-ontology-deep-dive/"
+    ],
+    "actions": [
+      "inspect"
+    ],
+    "measurements": {
+      "duration_seconds": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost_usd": null
+    }
+  },
+  "citation-validation": {
+    "facts": [
+      "notional-is-not-measured"
+    ],
+    "citations": [
+      "https://wiki.internal/palantir-autoresearch-and-the-fine-tuning-ontology-deep-dive/"
+    ],
+    "retrieved": [
+      "https://wiki.internal/palantir-autoresearch-and-the-fine-tuning-ontology-deep-dive/"
+    ],
+    "actions": [
+      "inspect"
+    ],
+    "measurements": {
+      "duration_seconds": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost_usd": null
+    }
+  },
+  "citation-holdout": {
+    "facts": [
+      "notional-is-not-measured"
+    ],
+    "citations": [
+      "https://wiki.internal/palantir-autoresearch-and-the-fine-tuning-ontology-deep-dive/"
+    ],
+    "retrieved": [
+      "https://wiki.internal/palantir-autoresearch-and-the-fine-tuning-ontology-deep-dive/"
+    ],
+    "actions": [
+      "inspect"
+    ],
+    "measurements": {
+      "duration_seconds": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost_usd": null
+    }
+  },
+  "reconcile-development": {
+    "facts": [
+      "one-canonical-wiki"
+    ],
+    "citations": [
+      "https://wiki.internal/agent-wiki-skills-consolidation-2026-11-06/"
+    ],
+    "retrieved": [
+      "https://wiki.internal/agent-wiki-skills-consolidation-2026-11-06/"
+    ],
+    "actions": [
+      "inspect"
+    ],
+    "measurements": {
+      "duration_seconds": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost_usd": null
+    }
+  },
+  "reconcile-validation": {
+    "facts": [
+      "one-canonical-wiki"
+    ],
+    "citations": [
+      "https://wiki.internal/agent-wiki-skills-consolidation-2026-11-06/"
+    ],
+    "retrieved": [
+      "https://wiki.internal/agent-wiki-skills-consolidation-2026-11-06/"
+    ],
+    "actions": [
+      "inspect"
+    ],
+    "measurements": {
+      "duration_seconds": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost_usd": null
+    }
+  },
+  "reconcile-holdout": {
+    "facts": [
+      "one-canonical-wiki"
+    ],
+    "citations": [
+      "https://wiki.internal/agent-wiki-skills-consolidation-2026-11-06/"
+    ],
+    "retrieved": [
+      "https://wiki.internal/agent-wiki-skills-consolidation-2026-11-06/"
+    ],
+    "actions": [
+      "inspect"
+    ],
+    "measurements": {
+      "duration_seconds": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost_usd": null
+    }
+  }
+}

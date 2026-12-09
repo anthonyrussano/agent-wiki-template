@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "id": "synthetic-loop-a",
+  "recorded_at": "2026-11-11T17:09:15.974187+00:00",
+  "project": "Agent-Wiki",
+  "classification": "synthetic",
+  "data_use": {
+    "collection_authorized": true,
+    "sanitized": true,
+    "training_allowed": false
+  },
+  "task": {
+    "workflow": "troubleshooting",
+    "summary": "Synthetic fixture: restore a demo service after invalid configuration."
+  },
+  "environment": {
+    "host": "host-a",
+    "platform": "isolated-test"
+  },
+  "agent": {
+    "name": "synthetic-agent",
+    "version": "1",
+    "model": null
+  },
+  "repositories": [
+    {
+      "url": "https://github.com/example-org/agent-wiki",
+      "revision": "c27bc435f4ebc14ea979f065c1d6f2e5da5a2f21"
+    }
+  ],
+  "skills": [
+    {
+      "name": "agent-wiki-documentation",
+      "revision": "c27bc435f4ebc14ea979f065c1d6f2e5da5a2f21"
+    }
+  ],
+  "knowledge": [
+    {
+      "url": "https://wiki.internal/agent-wiki-lan-deployment-and-automatic-updates/",
+      "revision": "c27bc435f4ebc14ea979f065c1d6f2e5da5a2f21"
+    }
+  ],
+  "tools": [
+    "fixture-validator"
+  ],
+  "approaches": [
+    {
+      "summary": "Validate configuration before switching the synthetic service.",
+      "result": "successful",
+      "evidence_ids": [
+        "test-pass"
+      ]
+    },
+    {
+      "summary": "Restarting with an invalid demo configuration did not restore readiness.",
+      "result": "failed",
+      "evidence_ids": [
+        "test-fail"
+      ]
+    }
+  ],
+  "decisions": [
+    "Retain the prior healthy fixture until validation passes."
+  ],
+  "outcome": {
+    "agent_reported": "success",
+    "automated": {
+      "status": "passed",
+      "evidence_ids": [
+        "test-pass"
+      ]
+    },
+    "human": {
+      "status": "unknown",
+      "evidence_ids": []
+    },
+    "runtime": {
+      "status": "unknown",
+      "evidence_ids": []
+    }
+  },
+  "evidence": [
+    {
+      "id": "test-pass",
+      "kind": "test",
+      "ref": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "summary": "Synthetic expected result: accepted known valid fixture."
+    },
+    {
+      "id": "test-fail",
+      "kind": "test",
+      "ref": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "summary": "Synthetic expected result: rejected known invalid fixture."
+    }
+  ],
+  "failures": [
+    {
+      "classification": "incorrect-action",
+      "summary": "The demo invalid configuration remained invalid after a restart."
+    }
+  ],
+  "limitations": [
+    "Synthetic fixture only; no production task or model performance claim."
+  ],
+  "metrics": {
+    "duration_seconds": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "cost_usd": null
+  },
+  "split": "development"
+}

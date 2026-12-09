@@ -1,0 +1,4 @@
+interface:
+  display_name: "Agent Wiki Documentation"
+  short_description: "Maintain evidence-backed central wiki documentation"
+  default_prompt: "Use $agent-wiki-documentation to reconcile these findings in Agent Wiki. Keep changes local unless publication is authorized."

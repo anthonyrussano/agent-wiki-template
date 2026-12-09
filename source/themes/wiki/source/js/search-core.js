@@ -136,12 +136,38 @@
     return index === -1 ? null : entry.headings[index];
   }
 
+  // Expand terms to include hyphen/space variants so highlight() and snippet()
+  // match everything contains() matches.
+  function expandHighlightTerms(terms) {
+    const out = [];
+    const seen = new Set();
+    const push = value => {
+      const clean = normalize(value).trim();
+      if (clean && !seen.has(clean)) {
+        seen.add(clean);
+        out.push(clean);
+      }
+    };
+    (terms || []).filter(Boolean).forEach(term => {
+      push(term);
+      if (/\s/.test(term)) push(term.replace(/\s+/g, '-'));
+      if (/[-_/]/.test(term)) {
+        push(term.replace(/[-_/]+/g, ' '));
+        term.split(/[-_/]+/).filter(part => part.length >= 2).forEach(push);
+      }
+    });
+    return out.sort((a, b) => b.length - a.length);
+  }
+
   // Splits text into [{ text, match }] segments; render them as text nodes,
   // never as HTML.
   function highlight(text, terms) {
     const source = String(text || '');
-    const lower = source.toLowerCase();
-    const needles = (terms || []).filter(Boolean).sort((a, b) => b.length - a.length);
+    // Map normalized characters back to original indices when lengths match;
+    // otherwise fall back cleanly to lowercased source.
+    const norm = normalize(source);
+    const haystack = norm.length === source.length ? norm : source.toLowerCase();
+    const needles = expandHighlightTerms(terms);
     const segments = [];
     let cursor = 0;
 
@@ -149,7 +175,7 @@
       let next = -1;
       let nextTerm = '';
       needles.forEach(term => {
-        const index = lower.indexOf(term, cursor);
+        const index = haystack.indexOf(term, cursor);
         if (index !== -1 && (next === -1 || index < next)) {
           next = index;
           nextTerm = term;
@@ -168,18 +194,26 @@
   function snippet(text, terms, length) {
     const size = length || 200;
     const source = String(text || '');
-    const lower = source.toLowerCase();
+    const norm = normalize(source);
+    const haystack = norm.length === source.length ? norm : source.toLowerCase();
+    const needles = expandHighlightTerms(terms);
     let position = -1;
 
-    (terms || []).filter(Boolean).forEach(term => {
-      const index = lower.indexOf(term);
+    needles.forEach(term => {
+      const index = haystack.indexOf(term);
       if (index !== -1 && (position === -1 || index < position)) position = index;
     });
 
     let start = position === -1 ? 0 : Math.max(0, position - Math.floor(size / 3));
     let end = Math.min(source.length, start + size);
-    if (start > 0) start = source.indexOf(' ', start) + 1 || start;
-    if (end < source.length) end = source.lastIndexOf(' ', end) > start ? source.lastIndexOf(' ', end) : end;
+    if (start > 0) {
+      const nextSpace = source.indexOf(' ', start);
+      if (nextSpace !== -1 && nextSpace + 1 < end) start = nextSpace + 1;
+    }
+    if (end < source.length) {
+      const lastSpace = source.lastIndexOf(' ', end);
+      if (lastSpace > start) end = lastSpace;
+    }
 
     const segments = highlight(source.slice(start, end), terms);
     if (start > 0) segments.unshift({ text: '…', match: false });

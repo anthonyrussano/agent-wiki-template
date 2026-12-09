@@ -1,6 +1,7 @@
 <%
     const headArticle = is_post() ? wiki_article(page) : null;
     const pageDescription = headArticle && headArticle.description ? headArticle.description : config.description;
+    const canonicalUrl = full_url_for(page.path).replace(/\/index\.html$/, '/');
 %>
 <!DOCTYPE html>
 <html lang="<%= config.language || 'en' %>">
@@ -8,10 +9,24 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="<%= pageDescription %>">
+    <meta name="color-scheme" content="light dark">
     <title><%= page.title ? `${page.title} | ${config.title}` : config.title %></title>
 
+    <script>
+        (function () {
+            try {
+                var saved = window.localStorage.getItem('wiki:theme');
+                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                var theme = saved === 'dark' || saved === 'light' ? saved : (prefersDark ? 'dark' : 'light');
+                document.documentElement.dataset.theme = theme;
+            } catch (e) {
+                document.documentElement.dataset.theme = 'light';
+            }
+        })();
+    </script>
+
     <link href="<%- url_for(site.data.resources.favicon) %>" rel="icon">
-    <link href="<%- full_url_for(page.path) %>" rel="canonical">
+    <link href="<%- canonicalUrl %>" rel="canonical">
     <link href="<%- url_for('changes.xml') %>" rel="alternate" type="application/atom+xml" title="<%= config.title %>: recent changes">
     <link href="<%- url_for('llms.txt') %>" rel="alternate" type="text/plain" title="Article index for agents">
     <% if (headArticle) { %>

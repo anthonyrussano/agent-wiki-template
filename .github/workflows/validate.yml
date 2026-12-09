@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['source/**', '.github/workflows/**', 'Dockerfile', '.dockerignore', 'docker/**', 'compose*.yml', 'scripts/**']
+    paths: ['source/**', 'deploy/**', '.github/workflows/**', 'Dockerfile', '.dockerignore', 'docker/**', 'compose*.yml', 'scripts/**', '.agents/skills/**', '.claude/skills/**', 'tests/skills/**', 'AGENTS.md', 'CONTRIBUTING.md', 'README.md', 'learning/**']
   pull_request:
-    paths: ['source/**', '.github/workflows/**', 'Dockerfile', '.dockerignore', 'docker/**', 'compose*.yml', 'scripts/**']
+    paths: ['source/**', 'deploy/**', '.github/workflows/**', 'Dockerfile', '.dockerignore', 'docker/**', 'compose*.yml', 'scripts/**', '.agents/skills/**', '.claude/skills/**', 'tests/skills/**', 'AGENTS.md', 'CONTRIBUTING.md', 'README.md', 'learning/**']
 
 concurrency:
   group: validate-${{ github.ref }}
@@ -16,7 +16,52 @@ permissions:
   contents: read
 
 jobs:
+  scope:
+    runs-on: ubuntu-latest
+    outputs:
+      skills: ${{ steps.scope.outputs.skills }}
+      learning: ${{ steps.scope.outputs.learning }}
+      site: ${{ steps.scope.outputs.site }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: scope
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: python3 scripts/ci-change-scope.py --base "$BASE_SHA"
+  skills:
+    needs: scope
+    if: needs.scope.outputs.skills == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install PyYAML==6.0.2
+      - run: python3 scripts/validate-skills.py
+      - run: python3 -m unittest discover -s tests/skills -v
+  learning:
+    needs: scope
+    if: needs.scope.outputs.learning == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install -r learning/requirements.lock
+      - run: python3 -m pip install --no-deps ./learning
+      - run: python3 -m unittest discover -s learning/tests -v
+      - run: docker build -f learning/Dockerfile --build-arg REVISION="$GITHUB_SHA" -t agent-learning:isolated-test .
+      - run: python3 learning/check-container.py
+      - run: LEARNING_TEST_IMAGE=agent-learning:isolated-test python3 learning/check-personal-container.py
+
   validate:
+    needs: scope
+    if: needs.scope.outputs.site == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -30,7 +75,7 @@ jobs:
           cache-dependency-path: source/package-lock.json
       - run: npm ci --prefix source
       - run: npm --prefix source test
-      - run: node source/bin/wiki.js lint --all
+      - run: node source/bin/wiki.js lint --all --strict
       - name: Build and verify
         run: |
           npm --prefix source run clean
@@ -39,6 +84,25 @@ jobs:
       - name: Validate container configuration
         run: docker compose config --quiet
       - name: Build static server image
-        run: docker compose build
+        run: |
+          # Match checkouts created by the deployment service's UMask=0077.
+          chmod -R go-rwx source docker
+          docker compose build
       - name: Smoke-test static server
         run: bash scripts/check-container.sh
+
+  complete:
+    if: always()
+    needs: [scope, skills, learning, validate]
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          SCOPE: ${{ needs.scope.result }}
+          SKILLS: ${{ needs.skills.result }}
+          SITE: ${{ needs.validate.result }}
+          LEARNING: ${{ needs.learning.result }}
+        run: |
+          test "$SCOPE" = success
+          test "$SKILLS" = success -o "$SKILLS" = skipped
+          test "$SITE" = success -o "$SITE" = skipped
+          test "$LEARNING" = success -o "$LEARNING" = skipped

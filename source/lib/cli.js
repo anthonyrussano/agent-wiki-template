@@ -10,21 +10,31 @@ const { normalize, search, snippet, parseQuery } = require('../themes/wiki/sourc
 const { articleMarkdown, changeLabel } = require('./outputs');
 const { publicArticle, PROJECTS_CATEGORY } = require('./catalog');
 const { lint, titleSlug } = require('./lint');
+const { buildHealthReport, formatHealthReport, loadRawBySource, DEFAULT_STALE_DAYS } = require('./health');
+const { readLog, appendEntry, sha256File, artifactFullPath, fetchIngestSources } = require('./ingest-log');
 
 const HELP = `Usage: node source/bin/wiki.js <command> [options]   (or: npx hexo wiki <command>)
 
 Reading
   search <query>          Ranked search. Supports "phrases", -exclude, tag:X, in:"Folder", title:X
+                          (--limit n, --remote URL)
   context <name>          Print a project/folder (all articles, overview first) or one article,
                           with dates, status and links, as Markdown. --list for metadata only.
   projects                List folders with article counts and last update
+  tags                    List canonical tags with article counts
+  stats                   Summary of articles, projects, categories, tags, and recent activity
   recent                  Recent changes from Git (--days n, --limit n)
+  health                  Report stale pages, index drift and citation coverage
+                          (--fetch, --citations, --stale-days 180, --json, --strict)
 
 Publishing
-  new --title "Title" (--project "Name" | --category "Reference/Authoring") [--tags "A,B"] [--description "..."]
+  new --title "Title" (--project "Name" | --category "Reference/Authoring")
+                          [--tags "A,B"] [--description "..."] [--status "Current"] [--overview] [--dry-run]
   lint [--all] [--base origin/main] [--strict]
+  ingest --url URL --artifact artifacts/SLUG/file [--date YYYY-MM-DD]
+  ingest --url URL --failed --reason "HTTP 502" --article SLUG [--date YYYY-MM-DD]
 
-Add --json to search, context, projects, recent or lint for machine-readable output.
+Add --json to search, context, projects, tags, stats, recent, lint or health for machine-readable output.
 `;
 
 function write(text) {
@@ -81,13 +91,13 @@ function articleRow(article) {
 
 function contextCommand(catalog, args) {
   const name = args._.slice(1).join(' ');
-  if (!name) throw new Error('Usage: hexo wiki context <project, folder or article>');
+  if (!name) throw new Error('Usage: node source/bin/wiki.js context <project, folder or article>');
 
   const target = resolveTarget(catalog, name);
   if (target.candidates) {
     const message = target.candidates.length
       ? `"${name}" is ambiguous or not found. Candidates:\n  ${target.candidates.join('\n  ')}`
-      : `Nothing matches "${name}". Try: hexo wiki projects, or hexo wiki search ${name}`;
+      : `Nothing matches "${name}". Try: node source/bin/wiki.js projects, or node source/bin/wiki.js search ${name}`;
     throw new Error(message);
   }
 
@@ -151,10 +161,11 @@ function contextCommand(catalog, args) {
 
 function searchCommand(catalog, args) {
   const input = args._.slice(1).join(' ');
-  if (!input) throw new Error('Usage: hexo wiki search <query>');
+  if (!input) throw new Error('Usage: node source/bin/wiki.js search <query>');
   const limit = Number(args.limit) || 10;
-  const results = search(catalog.articles, input, { limit });
-  const terms = parseQuery(input).terms;
+  const parsed = parseQuery(input);
+  const results = search(catalog.articles, parsed, { limit });
+  const terms = parsed.terms.concat(parsed.filters.filter(f => f.field !== 'tags' && !f.negated).map(f => f.value));
 
   if (args.json) {
     write(JSON.stringify(results.map(result => ({
@@ -199,9 +210,65 @@ function projectsCommand(catalog, args) {
   });
 }
 
+function tagsCommand(catalog, args) {
+  const counts = new Map();
+  catalog.articles.forEach(article => {
+    article.tags.forEach(tag => counts.set(tag, (counts.get(tag) || 0) + 1));
+  });
+  const tags = [...counts.entries()]
+    .map(([name, count]) => ({ name, count }))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  if (args.json) {
+    write(JSON.stringify(tags, null, 2));
+    return;
+  }
+  tags.forEach(tag => write(`${String(tag.count).padStart(4)}  ${tag.name}`));
+}
+
+function statsCommand(catalog, args) {
+  const projectsRoot = catalog.folders.children.get(PROJECTS_CATEGORY);
+  const projects = projectsRoot ? projectsRoot.children.size : 0;
+  const tags = new Set(catalog.articles.flatMap(a => a.tags));
+  const now = Date.now();
+  const updated7d = catalog.articles.filter(a => a.updated && now - Date.parse(a.updated) < 7 * 86400000).length;
+  const updated30d = catalog.articles.filter(a => a.updated && now - Date.parse(a.updated) < 30 * 86400000).length;
+  const topFolders = [...catalog.folders.children.values()]
+    .map(f => ({ name: f.name, articles: f.count, updated: f.updated }))
+    .sort((a, b) => b.articles - a.articles);
+  const summary = {
+    generated: catalog.generated,
+    articles: catalog.articles.length,
+    active_projects: projects,
+    tags: tags.size,
+    updated_7d: updated7d,
+    updated_30d: updated30d,
+    last_change: catalog.changes[0] ? { date: catalog.changes[0].date, short: catalog.changes[0].short, subject: catalog.changes[0].subject } : null,
+    folders: topFolders
+  };
+  if (args.json) {
+    write(JSON.stringify(summary, null, 2));
+    return;
+  }
+  write([
+    `Agent Wiki Stats (${day(catalog.generated)})`,
+    `  Articles:        ${summary.articles}`,
+    `  Active projects: ${summary.active_projects}`,
+    `  Canonical tags:  ${summary.tags}`,
+    `  Updated (7d/30d): ${summary.updated_7d} / ${summary.updated_30d}`,
+    summary.last_change ? `  Last change:     ${day(summary.last_change.date)} ${summary.last_change.short} ${summary.last_change.subject}` : '  Last change:     none',
+    '  Top-level folders:',
+    ...topFolders.map(f => `    - ${f.name}: ${f.articles} article(s) (updated ${day(f.updated)})`)
+  ].join('\n'));
+}
+
 function recentCommand(catalog, args) {
   const limit = Number(args.limit) || 20;
-  const since = args.days ? Date.now() - Number(args.days) * 86400000 : 0;
+  let since = 0;
+  if (args.days !== undefined) {
+    const days = Number(args.days);
+    if (!Number.isFinite(days) || days <= 0) throw new Error('--days must be a positive number.');
+    since = Date.now() - days * 86400000;
+  }
   const commits = catalog.changes.filter(commit => new Date(commit.date).getTime() >= since).slice(0, limit);
   if (args.json) {
     write(JSON.stringify(commits, null, 2));
@@ -219,7 +286,7 @@ function recentCommand(catalog, args) {
 function newCommand(hexo, catalog, args) {
   const title = String(args.title || '').trim();
   if (!title || (!args.project && !args.category)) {
-    throw new Error('Usage: hexo wiki new --title "Project-specific Title" (--project "Project Name" | --category "Reference/Authoring") [--tags "A,B"] [--description "..."]');
+    throw new Error('Usage: node source/bin/wiki.js new --title "Project-specific Title" (--project "Project Name" | --category "Reference/Authoring") [--tags "A,B"] [--description "..."] [--status "Current"] [--overview]');
   }
 
   const folder = args.project ? path.join(PROJECTS_CATEGORY, String(args.project)) : String(args.category).replace(/^\/+|\/+$/g, '');
@@ -242,6 +309,8 @@ function newCommand(hexo, catalog, args) {
   const body = template.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, '');
   const fields = [`title: ${JSON.stringify(title)}`];
   if (args.description) fields.push(`description: ${JSON.stringify(String(args.description))}`);
+  if (args.status) fields.push(`status: ${JSON.stringify(String(args.status))}`);
+  if (args.overview) fields.push('overview: true');
   fields.push('tags:', ...(resolvedTags.length ? resolvedTags : ['TAG']).map(tag => `  - ${tag}`));
   const content = `---\n${fields.join('\n')}\n---\n${body.startsWith('\n') ? body : `\n${body}`}`;
 
@@ -261,13 +330,75 @@ function newCommand(hexo, catalog, args) {
   ].filter(Boolean).join('\n'));
 }
 
+
+function todayInLosAngeles() {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Los_Angeles',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).format(new Date());
+}
+
+function repoRootFrom(hexo) {
+  return (hexo.wikiHistory && hexo.wikiHistory.repoRoot) || path.dirname(hexo.base_dir);
+}
+
+async function healthCommand(hexo, catalog, args) {
+  const repoRoot = repoRootFrom(hexo);
+  const rawBySource = loadRawBySource(catalog.articles, repoRoot);
+  let fetched = [];
+  if (args.fetch) {
+    const { entries } = readLog(repoRoot);
+    fetched = await fetchIngestSources(entries);
+  }
+  const report = buildHealthReport({
+    articles: catalog.articles,
+    rawBySource,
+    repoRoot,
+    now: new Date(),
+    staleDays: args['stale-days'] || DEFAULT_STALE_DAYS,
+    fetched
+  });
+  if (args.json) write(JSON.stringify(report, null, 2));
+  else write(formatHealthReport(report, { citations: Boolean(args.citations) }));
+  const blocking = report.issues.filter(issue => issue.level === 'error' || issue.level === 'warn');
+  if (args.strict && blocking.length) process.exitCode = 1;
+}
+
+function ingestCommand(hexo, args) {
+  const repoRoot = repoRootFrom(hexo);
+  const url = String(args.url || '').trim();
+  if (!url) throw new Error('Usage: node source/bin/wiki.js ingest --url URL (--artifact artifacts/SLUG/file | --failed --reason "HTTP 502" --article SLUG) [--date YYYY-MM-DD]');
+  const date = String(args.date || todayInLosAngeles());
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error('Date must be YYYY-MM-DD.');
+  if (args.failed) {
+    const article = String(args.article || '').trim();
+    const reason = String(args.reason || '').trim();
+    if (!article || !reason) throw new Error('A failed ingest needs --article SLUG and --reason "HTTP 502".');
+    const result = appendEntry(repoRoot, { status: 'fetch-failed', date, url, reason, article });
+    write(result.appended ? `Recorded fetch failure for ${url}` : `Fetch failure already recorded for ${url}`);
+    return;
+  }
+  const artifact = String(args.artifact || '').replace(/^\/+/, '');
+  if (!artifact) throw new Error('A successful ingest needs --artifact artifacts/SLUG/file.');
+  const article = String(args.article || '').trim() || artifact.split('/')[1];
+  if (!article) throw new Error('Could not infer the article slug from the artifact path; pass --article SLUG.');
+  const full = artifactFullPath(repoRoot, artifact);
+  if (!fs.existsSync(full)) throw new Error(`Artifact not found: ${artifact}`);
+  const sha256 = sha256File(full);
+  const result = appendEntry(repoRoot, { status: 'ingest', date, url, sha256, artifact, article });
+  write(result.appended ? `Recorded ingest ${artifact} sha256:${sha256}` : `Ingest already recorded for ${url} and ${artifact}`);
+}
+
 function lintCommand(hexo, catalog, args) {
   const problems = lint(hexo, catalog, { all: args.all, base: args.base });
   const errors = problems.filter(problem => problem.level === 'error');
   const warnings = problems.filter(problem => problem.level === 'warn');
+  const visibleWarnings = args.all ? warnings : warnings.filter(problem => problem.changed);
 
   if (args.json) {
-    write(JSON.stringify({ errors: errors.length, warnings: warnings.length, problems }, null, 2));
+    write(JSON.stringify({ errors: errors.length, warnings: visibleWarnings.length, hidden_warnings: warnings.length - visibleWarnings.length, problems }, null, 2));
   } else {
     const order = { error: 0, warn: 1, info: 2 };
     const infoCounts = new Map();
@@ -282,10 +413,10 @@ function lintCommand(hexo, catalog, args) {
       if (count > 5) write(`INFO  ${count} articles  [${rule}] ${problems.find(problem => problem.rule === rule).message}`);
     });
     if (unchanged.length) write(`WARN  ${unchanged.length} warning(s) in unchanged articles are hidden; run with --all to list them.`);
-    write(`\n${errors.length} error(s), ${warnings.length} warning(s)${args.all ? '' : ' (style rules: changed files only; use --all for every article)'}`);
+    write(`\n${errors.length} error(s), ${visibleWarnings.length} warning(s)${args.all ? '' : ' (style rules: changed files only; use --all for every article)'}`);
   }
 
-  if (errors.length || (args.strict && warnings.length)) process.exitCode = 1;
+  if (errors.length || (args.strict && visibleWarnings.length)) process.exitCode = 1;
 }
 
 async function run(hexo, args, getCatalog) {
@@ -299,9 +430,13 @@ async function run(hexo, args, getCatalog) {
     context: () => contextCommand(getCatalog(), args),
     search: () => searchCommand(getCatalog(), args),
     projects: () => projectsCommand(getCatalog(), args),
+    tags: () => tagsCommand(getCatalog(), args),
+    stats: () => statsCommand(getCatalog(), args),
     recent: () => recentCommand(getCatalog(), args),
     new: () => newCommand(hexo, getCatalog(), args),
-    lint: () => lintCommand(hexo, getCatalog(), args)
+    lint: () => lintCommand(hexo, getCatalog(), args),
+    health: () => healthCommand(hexo, getCatalog(), args),
+    ingest: () => ingestCommand(hexo, args)
   };
   if (!commands[command]) {
     write(HELP);
@@ -313,11 +448,11 @@ async function run(hexo, args, getCatalog) {
   if (!args.debug && hexo.log.level < 40) hexo.log.level = 40;
   await hexo.load();
   try {
-    commands[command]();
+    await commands[command]();
   } catch (error) {
     process.stderr.write(`${error.message}\n`);
     process.exitCode = 1;
   }
 }
 
-module.exports = { run };
+module.exports = { run, HELP };

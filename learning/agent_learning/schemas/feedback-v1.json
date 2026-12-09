@@ -1,0 +1,203 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agent-learning:feedback:1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}$"
+    },
+    "recorded_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "project": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}$"
+    },
+    "classification": {
+      "enum": [
+        "synthetic",
+        "public",
+        "personal-sanitized"
+      ]
+    },
+    "data_use": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "collection_authorized": {
+          "const": true
+        },
+        "sanitized": {
+          "const": true
+        },
+        "training_allowed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "collection_authorized",
+        "sanitized",
+        "training_allowed"
+      ]
+    },
+    "episode_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}$"
+    },
+    "type": {
+      "enum": [
+        "correction",
+        "improvement",
+        "review"
+      ]
+    },
+    "observed_failure": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "proposal": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}$"
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$"
+        }
+      },
+      "required": [
+        "name",
+        "revision"
+      ]
+    },
+    "expected_outcome": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 700
+    },
+    "regression_tests": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+      },
+      "maxItems": 30
+    },
+    "measured_outcome": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 700
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "decision": {
+      "enum": [
+        "pending",
+        "approved",
+        "rejected"
+      ]
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}$"
+          },
+          "kind": {
+            "enum": [
+              "test",
+              "human-review",
+              "runtime",
+              "source",
+              "artifact"
+            ]
+          },
+          "ref": {
+            "type": "string",
+            "maxLength": 350,
+            "pattern": "^(?:https://(?:wiki\\.internal|github\\.com)/[^\\s?#@]+|sha256:[a-f0-9]{64})$"
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 700
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "ref",
+          "summary"
+        ]
+      },
+      "maxItems": 30
+    },
+    "experiment_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}$"
+    }
+  },
+  "required": [
+    "schema_version",
+    "id",
+    "recorded_at",
+    "classification",
+    "data_use",
+    "type",
+    "observed_failure",
+    "proposal",
+    "component",
+    "expected_outcome",
+    "regression_tests",
+    "measured_outcome",
+    "decision",
+    "evidence"
+  ],
+  "oneOf": [
+    {
+      "required": [
+        "episode_id"
+      ],
+      "not": {
+        "required": [
+          "experiment_id"
+        ]
+      }
+    },
+    {
+      "required": [
+        "experiment_id"
+      ],
+      "not": {
+        "required": [
+          "episode_id"
+        ]
+      }
+    }
+  ]
+}

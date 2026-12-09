@@ -31,14 +31,17 @@
         <% Array.from(node.children.values()).sort(byName).forEach(function (folder) {
             const open = perExpand || containsCurrent(folder); %>
             <li class="directory<%- open ? ' open' : '' %>" data-name="<%= folder.name %>" data-updated="<%= folder.updated %>" data-search="<%= folder.key.toLowerCase() %>">
-                <button type="button" data-role="directory" aria-expanded="<%= open %>">
-                    <i class="fa fa-folder<%- open ? '-open' : '' %>" aria-hidden="true"></i>
-                    <span class="tree-name"><%= folder.name %></span>
+                <div class="directory-row">
+                    <button type="button" data-role="directory" aria-expanded="<%= open %>">
+                        <i class="fa fa-folder<%- open ? '-open' : '' %>" aria-hidden="true"></i>
+                        <span class="tree-name"><%= folder.name %></span>
+                    </button>
                     <span class="tree-meta">
+                        <% if (folder.href) { %><a class="tree-folder-link" href="<%- folder.href %>" title="Open <%= folder.name %> category page">View</a><% } %>
                         <span class="tree-count" title="<%= folder.count %> article(s)"><%= folder.count %></span>
                         <%- wiki_time(folder.updated, { class: 'tree-date', relative: 'short' }) %>
                     </span>
-                </button>
+                </div>
                 <% renderFolder(folder) %>
             </li>
         <% }); %>

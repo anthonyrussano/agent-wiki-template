@@ -1,0 +1,7 @@
+*
+!Dockerfile
+!requirements.lock
+!pyproject.toml
+!agent_learning/
+!agent_learning/**
+**/__pycache__

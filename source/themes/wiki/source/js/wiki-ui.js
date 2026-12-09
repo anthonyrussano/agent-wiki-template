@@ -1,5 +1,5 @@
-// Browser-side presentation for Git-derived dates. The site is static and only
-// rebuilt on publish, so anything relative to "now" is computed here.
+// Browser-side presentation for Git-derived dates, theme toggling, code/markdown
+// copy actions, sticky TOC scrollspy, responsive tables, and sortable catalogs.
 (function initializeWikiUi() {
   'use strict';
 
@@ -31,6 +31,33 @@
     }
   }
 
+  async function copyToClipboard(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return;
+    }
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+  }
+
+  function flashButton(button, successText) {
+    const label = button.querySelector('span') || button;
+    const original = label.textContent;
+    button.classList.add('is-copied');
+    label.textContent = successText;
+    window.setTimeout(() => {
+      button.classList.remove('is-copied');
+      label.textContent = original;
+    }, 1800);
+  }
+
   function age(milliseconds, short) {
     const units = [
       ['year', 365 * DAY, 'y'],
@@ -49,8 +76,6 @@
 
   const startOfToday = new Date(now).setHours(0, 0, 0, 0);
 
-  // Long labels count calendar days ("yesterday", "3 days ago") so they match
-  // the dates shown beside them; short labels use elapsed time ("2d").
   function relative(timestamp, short) {
     const elapsed = now - timestamp;
     if (elapsed < 60000) return short ? 'now' : 'just now';
@@ -62,7 +87,6 @@
     return `${age(elapsed, false)} ago`;
   }
 
-  // <time data-relative="">: replace the label; "short": compact label; "append": keep the date.
   document.querySelectorAll('time[data-relative]').forEach(element => {
     const timestamp = Date.parse(element.getAttribute('datetime'));
     if (Number.isNaN(timestamp)) return;
@@ -71,7 +95,6 @@
     else element.textContent = relative(timestamp, mode === 'short');
   });
 
-  // "New" / "Updated" badges for recent changes.
   document.querySelectorAll('.fresh-badge').forEach(badge => {
     const created = Date.parse(badge.dataset.created || '');
     const updated = Date.parse(badge.dataset.updated || '');
@@ -103,8 +126,205 @@
     element.textContent = String(dates.filter(value => now - value < limit).length);
   });
 
+  initializeThemeToggle();
   initializeChangeFeed();
   initializeArticleTables();
+  initializeArticleEnhancements();
+  initializeTocScrollspy();
+
+  function initializeThemeToggle() {
+    const toggle = document.getElementById('theme-toggle');
+    if (!toggle) return;
+
+    function sync(theme) {
+      document.documentElement.dataset.theme = theme;
+      const isDark = theme === 'dark';
+      toggle.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+      toggle.title = isDark ? 'Switch to light theme' : 'Switch to dark theme';
+      const icon = toggle.querySelector('.fa');
+      if (icon) {
+        icon.classList.toggle('fa-sun-o', isDark);
+        icon.classList.toggle('fa-moon-o', !isDark);
+      }
+    }
+
+    sync(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+
+    toggle.addEventListener('click', () => {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      save('localStorage', 'wiki:theme', next);
+      sync(next);
+    });
+  }
+
+  function initializeArticleEnhancements() {
+    // Copy Markdown button (fetches canonical index.md export)
+    document.querySelectorAll('[data-copy-markdown]').forEach(button => {
+      button.addEventListener('click', async () => {
+        const href = button.dataset.copyMarkdown;
+        if (!href) return;
+        try {
+          const response = await window.fetch(href, { headers: { Accept: 'text/markdown, text/plain' } });
+          if (!response.ok) throw new Error('fetch failed');
+          const markdown = await response.text();
+          await copyToClipboard(markdown);
+          flashButton(button, 'Copied!');
+        } catch (error) {
+          flashButton(button, 'Copy failed');
+        }
+      });
+    });
+
+    // Copy arbitrary CLI snippet
+    document.querySelectorAll('[data-copy-text]').forEach(button => {
+      button.addEventListener('click', async () => {
+        try {
+          await copyToClipboard(button.dataset.copyText || '');
+          flashButton(button, 'Copied!');
+        } catch (error) {
+          flashButton(button, 'Copy failed');
+        }
+      });
+    });
+
+    // Close <details class="agent-menu"> on outside click or Escape
+    document.addEventListener('click', event => {
+      document.querySelectorAll('details.agent-menu[open]').forEach(menu => {
+        if (!menu.contains(event.target)) menu.removeAttribute('open');
+      });
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        document.querySelectorAll('details.agent-menu[open]').forEach(menu => menu.removeAttribute('open'));
+      }
+    });
+
+    const entry = document.querySelector('.article-entry');
+    if (!entry) return;
+
+    // Wrap Markdown tables (not Hexo code highlight tables) in horizontal scroll containers.
+    entry.querySelectorAll('table').forEach(table => {
+      if (table.closest('.highlight') || table.closest('.table-scroll')) return;
+      const wrapper = document.createElement('div');
+      wrapper.className = 'table-scroll';
+      table.parentNode.insertBefore(wrapper, table);
+      wrapper.appendChild(table);
+    });
+
+    // Add Copy Code buttons + language badges on Hexo highlight blocks & standalone <pre> blocks.
+    entry.querySelectorAll('figure.highlight').forEach(figure => {
+      if (figure.querySelector('.code-toolbar')) return;
+      const langClass = Array.from(figure.classList).find(name => name !== 'highlight' && name !== 'plaintext');
+      const codeCell = figure.querySelector('td.code pre') || figure.querySelector('pre');
+      if (!codeCell) return;
+
+      const toolbar = document.createElement('div');
+      toolbar.className = 'code-toolbar';
+      if (langClass) {
+        const badge = document.createElement('span');
+        badge.className = 'code-lang';
+        badge.textContent = langClass;
+        toolbar.appendChild(badge);
+      }
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'code-copy-btn';
+      btn.innerHTML = '<i class="fa fa-copy" aria-hidden="true"></i> <span>Copy</span>';
+      btn.addEventListener('click', async () => {
+        const lines = Array.from(codeCell.querySelectorAll('.line'));
+        const text = lines.length ? lines.map(line => line.textContent).join('\n') : codeCell.textContent;
+        try {
+          await copyToClipboard(text);
+          flashButton(btn, 'Copied');
+        } catch (error) {
+          flashButton(btn, 'Error');
+        }
+      });
+      toolbar.appendChild(btn);
+      figure.insertBefore(toolbar, figure.firstChild);
+    });
+
+    entry.querySelectorAll('pre').forEach(pre => {
+      if (pre.closest('figure.highlight') || pre.parentElement?.classList.contains('code-wrap')) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'code-wrap';
+      pre.parentNode.insertBefore(wrap, pre);
+      wrap.appendChild(pre);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'code-copy-btn code-copy-floating';
+      btn.innerHTML = '<i class="fa fa-copy" aria-hidden="true"></i> <span>Copy</span>';
+      btn.addEventListener('click', async () => {
+        try {
+          await copyToClipboard(pre.textContent || '');
+          flashButton(btn, 'Copied');
+        } catch (error) {
+          flashButton(btn, 'Error');
+        }
+      });
+      wrap.appendChild(btn);
+    });
+
+    // Add clickable heading anchor permalinks without mutating static TOC or search text.
+    entry.querySelectorAll('h2[id], h3[id], h4[id]').forEach(heading => {
+      if (heading.querySelector('.heading-anchor')) return;
+      const anchor = document.createElement('a');
+      anchor.className = 'heading-anchor';
+      anchor.href = `#${encodeURIComponent(heading.id)}`;
+      anchor.setAttribute('aria-label', `Link to section ${heading.textContent.trim()}`);
+      anchor.textContent = '#';
+      anchor.addEventListener('click', event => {
+        const url = new URL(window.location.href);
+        url.hash = heading.id;
+        copyToClipboard(url.href).catch(() => {});
+      });
+      heading.appendChild(anchor);
+    });
+  }
+
+  function initializeTocScrollspy() {
+    const tocNav = document.querySelector('.article-toc-nav');
+    if (!tocNav || !('IntersectionObserver' in window)) return;
+    const links = Array.from(tocNav.querySelectorAll('a.toc-link[href^="#"]'));
+    if (!links.length) return;
+
+    const pairs = links.map(link => {
+      const id = decodeURIComponent(link.getAttribute('href').slice(1));
+      return { link, target: document.getElementById(id) };
+    }).filter(item => item.target);
+    if (!pairs.length) return;
+
+    let activeLink = null;
+    function setActive(link) {
+      if (activeLink === link) return;
+      if (activeLink) activeLink.classList.remove('is-active');
+      activeLink = link;
+      if (activeLink) activeLink.classList.add('is-active');
+    }
+
+    const visible = new Set();
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) visible.add(entry.target);
+        else visible.delete(entry.target);
+      });
+      const firstVisible = pairs.find(pair => visible.has(pair.target));
+      if (firstVisible) {
+        setActive(firstVisible.link);
+      } else {
+        // Pick the last heading scrolled past the top of the viewport.
+        let candidate = pairs[0];
+        for (const pair of pairs) {
+          if (pair.target.getBoundingClientRect().top <= 120) candidate = pair;
+          else break;
+        }
+        setActive(candidate.link);
+      }
+    }, { rootMargin: '-72px 0px -65% 0px', threshold: 0 });
+
+    pairs.forEach(pair => observer.observe(pair.target));
+    setActive(pairs[0].link);
+  }
 
   function initializeChangeFeed() {
     const feed = document.querySelector('.home-changes');
@@ -116,8 +336,6 @@
     let filter = 'all';
     let expanded = false;
 
-    // Highlight changes since the previous visit. The marker is fixed for the
-    // whole browser session so reloading the page does not clear it.
     let previousVisit = read('sessionStorage', 'wiki:previousVisit');
     if (previousVisit === null) {
       previousVisit = read('localStorage', 'wiki:lastVisit') || '';
@@ -131,7 +349,7 @@
       unseen.forEach(commit => commit.classList.add('is-unseen'));
       const note = feed.querySelector('.last-visit');
       note.textContent = unseen.length
-        ? `${unseen.length} change${unseen.length === 1 ? '' : 's'} since your last visit ${relative(since, false)} (marked in blue).`
+        ? `${unseen.length} change${unseen.length === 1 ? '' : 's'} since your last visit ${relative(since, false)}.`
         : `No changes since your last visit ${relative(since, false)}.`;
       note.hidden = false;
     }
@@ -180,15 +398,19 @@
       const panel = table.closest('.article-table-panel');
       const filter = panel && panel.querySelector('#article-table-filter');
       const count = panel && panel.querySelector('[data-table-count]');
+      const empty = panel && panel.querySelector('.article-table-empty');
 
       headers.forEach((header, column) => {
         const button = header.querySelector('button');
         if (!button) return;
         button.addEventListener('click', () => {
-          const descending = header.getAttribute('aria-sort') !== 'descending';
+          const current = header.getAttribute('aria-sort');
+          const numeric = header.dataset.sort === 'number';
+          // First click on text columns sorts A->Z (ascending); numbers/dates sort descending.
+          const isDateCol = /updated|created/i.test(button.textContent);
+          const descending = current ? current === 'ascending' : (numeric || isDateCol);
           headers.forEach(other => other.removeAttribute('aria-sort'));
           header.setAttribute('aria-sort', descending ? 'descending' : 'ascending');
-          const numeric = header.dataset.sort === 'number';
           const rows = Array.from(body.rows).sort((a, b) => {
             const left = a.cells[column].dataset.value || '';
             const right = b.cells[column].dataset.value || '';
@@ -208,6 +430,7 @@
             if (!row.hidden) shown += 1;
           });
           if (count) count.textContent = String(shown);
+          if (empty) empty.hidden = shown > 0;
         });
       }
     });

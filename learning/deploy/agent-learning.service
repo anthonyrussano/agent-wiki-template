@@ -1,0 +1,16 @@
+[Unit]
+Description=Private Agent Learning service (independent exact revision)
+Requires=docker.service
+After=docker.service network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+EnvironmentFile=/etc/agent-learning/release.env
+ExecStart=/usr/bin/python3 /usr/local/libexec/agent-learning/release.py --start
+ExecStop=/usr/bin/python3 /usr/local/libexec/agent-learning/release.py --stop
+TimeoutStartSec=120
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

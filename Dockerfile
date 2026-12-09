@@ -10,6 +10,9 @@ WORKDIR /app
 COPY source/package.json source/package-lock.json ./source/
 RUN npm ci --prefix source
 COPY source/ ./source/
+# Article repository links are also checked in the isolated build stage.
+COPY .agents/skills/ ./.agents/skills/
+COPY tests/skills/ ./tests/skills/
 
 # Git is read from a temporary build-context mount, never copied into a layer.
 # A full local clone supplies dates/revisions; archives fall back to file times.
@@ -28,7 +31,7 @@ RUN node -e 'const fs = require("node:fs"); const root = new URL(require("./docs
 
 FROM nginx:stable-alpine AS runtime
 RUN rm -rf /usr/share/nginx/html/*
-COPY docker/nginx.conf /etc/nginx/nginx.conf
+COPY --chmod=644 docker/nginx.conf /etc/nginx/nginx.conf
 COPY --from=build /site/ /usr/share/nginx/html/
 COPY --from=build /health-path /etc/wiki-path
 USER nginx

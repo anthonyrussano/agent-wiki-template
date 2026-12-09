@@ -1,0 +1,4 @@
+interface:
+  display_name: "Agent Wiki Triage"
+  short_description: "Review the wiki and publish a daily or weekly focus briefing"
+  default_prompt: "Use $agent-wiki-triage to review the wiki and publish a daily digest or weekly focus briefing under Briefings. A scheduled run auto-merges its focused pull request after exact-head CI passes."

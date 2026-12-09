@@ -1,4 +1,6 @@
 **/node_modules
+**/__pycache__
+.cloudflare
 **/db.json
 docs
 .env
@@ -17,3 +19,14 @@ docs
 !.git/refs/**
 !.git/packed-refs
 !.git/shallow
+.local
+**/*.db
+**/*.db-wal
+**/*.db-shm
+**/*.db-journal
+**/*.sqlite*
+**/.venv
+**/*.egg-info
+learning/build
+**/*.sqlite*
+**/*.db*

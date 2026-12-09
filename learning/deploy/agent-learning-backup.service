@@ -1,0 +1,11 @@
+[Unit]
+Description=Consistent private Agent Learning SQLite snapshot
+Requires=docker.service
+After=agent-learning.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/agent-learning/release.env
+Environment=LEARNING_BACKUP_DIR=/var/lib/agent-learning/backups
+ExecStart=/usr/local/libexec/agent-learning/backup.sh
+UMask=0077

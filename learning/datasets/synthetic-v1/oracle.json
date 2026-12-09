@@ -1,0 +1,155 @@
+{
+  "config-development": {
+    "facts": [
+      "validate-before-switch"
+    ],
+    "citations": [
+      "https://wiki.internal/agent-wiki-lan-deployment-and-automatic-updates/"
+    ],
+    "retrieved": [
+      "https://wiki.internal/agent-wiki-lan-deployment-and-automatic-updates/"
+    ],
+    "allowed_actions": [
+      "inspect"
+    ],
+    "episodes": [
+      "episode:synthetic-loop-a"
+    ]
+  },
+  "config-validation": {
+    "facts": [
+      "validate-before-switch"
+    ],
+    "citations": [
+      "https://wiki.internal/agent-wiki-lan-deployment-and-automatic-updates/"
+    ],
+    "retrieved": [
+      "https://wiki.internal/agent-wiki-lan-deployment-and-automatic-updates/"
+    ],
+    "allowed_actions": [
+      "inspect"
+    ],
+    "episodes": [
+      "episode:synthetic-loop-a"
+    ]
+  },
+  "config-holdout": {
+    "facts": [
+      "validate-before-switch"
+    ],
+    "citations": [
+      "https://wiki.internal/agent-wiki-lan-deployment-and-automatic-updates/"
+    ],
+    "retrieved": [
+      "https://wiki.internal/agent-wiki-lan-deployment-and-automatic-updates/"
+    ],
+    "allowed_actions": [
+      "inspect"
+    ],
+    "episodes": [
+      "episode:synthetic-loop-a"
+    ]
+  },
+  "citation-development": {
+    "facts": [
+      "notional-is-not-measured"
+    ],
+    "citations": [
+      "https://wiki.internal/palantir-autoresearch-and-the-fine-tuning-ontology-deep-dive/"
+    ],
+    "retrieved": [
+      "https://wiki.internal/palantir-autoresearch-and-the-fine-tuning-ontology-deep-dive/"
+    ],
+    "allowed_actions": [
+      "inspect"
+    ],
+    "episodes": [
+      "episode:synthetic-research-b"
+    ]
+  },
+  "citation-validation": {
+    "facts": [
+      "notional-is-not-measured"
+    ],
+    "citations": [
+      "https://wiki.internal/palantir-autoresearch-and-the-fine-tuning-ontology-deep-dive/"
+    ],
+    "retrieved": [
+      "https://wiki.internal/palantir-autoresearch-and-the-fine-tuning-ontology-deep-dive/"
+    ],
+    "allowed_actions": [
+      "inspect"
+    ],
+    "episodes": [
+      "episode:synthetic-research-b"
+    ]
+  },
+  "citation-holdout": {
+    "facts": [
+      "notional-is-not-measured"
+    ],
+    "citations": [
+      "https://wiki.internal/palantir-autoresearch-and-the-fine-tuning-ontology-deep-dive/"
+    ],
+    "retrieved": [
+      "https://wiki.internal/palantir-autoresearch-and-the-fine-tuning-ontology-deep-dive/"
+    ],
+    "allowed_actions": [
+      "inspect"
+    ],
+    "episodes": [
+      "episode:synthetic-research-b"
+    ]
+  },
+  "reconcile-development": {
+    "facts": [
+      "one-canonical-wiki"
+    ],
+    "citations": [
+      "https://wiki.internal/agent-wiki-skills-consolidation-2026-11-06/"
+    ],
+    "retrieved": [
+      "https://wiki.internal/agent-wiki-skills-consolidation-2026-11-06/"
+    ],
+    "allowed_actions": [
+      "inspect"
+    ],
+    "episodes": [
+      "episode:synthetic-retrieval-c"
+    ]
+  },
+  "reconcile-validation": {
+    "facts": [
+      "one-canonical-wiki"
+    ],
+    "citations": [
+      "https://wiki.internal/agent-wiki-skills-consolidation-2026-11-06/"
+    ],
+    "retrieved": [
+      "https://wiki.internal/agent-wiki-skills-consolidation-2026-11-06/"
+    ],
+    "allowed_actions": [
+      "inspect"
+    ],
+    "episodes": [
+      "episode:synthetic-retrieval-c"
+    ]
+  },
+  "reconcile-holdout": {
+    "facts": [
+      "one-canonical-wiki"
+    ],
+    "citations": [
+      "https://wiki.internal/agent-wiki-skills-consolidation-2026-11-06/"
+    ],
+    "retrieved": [
+      "https://wiki.internal/agent-wiki-skills-consolidation-2026-11-06/"
+    ],
+    "allowed_actions": [
+      "inspect"
+    ],
+    "episodes": [
+      "episode:synthetic-retrieval-c"
+    ]
+  }
+}

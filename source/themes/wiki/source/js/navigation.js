@@ -18,6 +18,13 @@
   function setPanel(panel, toggle, visible) {
     panel.hidden = !visible;
     toggle.setAttribute('aria-expanded', String(visible));
+    toggle.classList.toggle('is-active', visible);
+  }
+
+  function closeDrawers() {
+    setPanel(categories, indexToggle, false);
+    setPanel(tags, keywordToggle, false);
+    expandAll.hidden = true;
   }
 
   function togglePanel(panel, toggle, otherPanel, otherToggle) {
@@ -32,8 +39,12 @@
     return Array.from(directory.children).find(child => child.tagName === 'UL');
   }
 
+  function directoryToggle(directory) {
+    return directory.querySelector(':scope > .directory-row > [data-role="directory"], :scope > [data-role="directory"]');
+  }
+
   function setDirectoryExpanded(directory, expanded) {
-    const toggle = Array.from(directory.children).find(child => child.matches('[data-role="directory"]'));
+    const toggle = directoryToggle(directory);
     const subtree = childList(directory);
 
     if (!toggle || !subtree) {
@@ -50,6 +61,22 @@
     }
   }
 
+  function syncExpandAllButton() {
+    const dirs = Array.from(categories.querySelectorAll('.directory'));
+    const allOpen = dirs.length > 0 && dirs.every(dir => dir.classList.contains('open'));
+    expandAll.setAttribute('aria-expanded', String(allOpen));
+    expandAll.setAttribute('aria-label', allOpen ? 'Collapse all categories' : 'Expand all categories');
+    const icon = expandAll.querySelector('.fa');
+    const label = expandAll.querySelector('span');
+    if (icon) {
+      icon.classList.toggle('fa-angle-double-up', allOpen);
+      icon.classList.toggle('fa-angle-double-down', !allOpen);
+    }
+    if (label) {
+      label.textContent = allOpen ? 'Collapse all' : 'Expand all';
+    }
+  }
+
   indexToggle.addEventListener('click', () => {
     togglePanel(categories, indexToggle, tags, keywordToggle);
   });
@@ -58,30 +85,40 @@
     togglePanel(tags, keywordToggle, categories, indexToggle);
   });
 
+  document.querySelectorAll('[data-close-drawers]').forEach(button => {
+    button.addEventListener('click', closeDrawers);
+  });
+
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    if (filterInput && document.activeElement === filterInput && filterInput.value) return;
+    if (!categories.hidden || !tags.hidden) {
+      closeDrawers();
+    }
+  });
+
+  // Track user's manual expand/collapse state separately from temporary filter expansion.
+  const userOpenState = new Map(Array.from(categories.querySelectorAll('.directory'), directory => [directory, directory.classList.contains('open')]));
+
   categories.addEventListener('click', event => {
     const toggle = event.target.closest('[data-role="directory"]');
-
-    if (!toggle) {
-      return;
-    }
-
+    if (!toggle) return;
     const directory = toggle.closest('.directory');
-    setDirectoryExpanded(directory, !directory.classList.contains('open'));
+    const nextState = !directory.classList.contains('open');
+    setDirectoryExpanded(directory, nextState);
+    if (!filterInput || !filterInput.value.trim()) {
+      userOpenState.set(directory, nextState);
+    }
+    syncExpandAllButton();
   });
 
   expandAll.addEventListener('click', () => {
     const expanded = expandAll.getAttribute('aria-expanded') !== 'true';
     categories.querySelectorAll('.directory').forEach(directory => {
       setDirectoryExpanded(directory, expanded);
+      userOpenState.set(directory, expanded);
     });
-    expandAll.setAttribute('aria-expanded', String(expanded));
-    expandAll.setAttribute('aria-label', expanded ? 'Collapse all categories' : 'Expand all categories');
-    const icon = expandAll.querySelector('.fa');
-
-    if (icon) {
-      icon.classList.toggle('fa-angle-double-up', expanded);
-      icon.classList.toggle('fa-angle-double-down', !expanded);
-    }
+    syncExpandAllButton();
   });
 
   // Sorting: folders and articles within each folder, by name or by last update.
@@ -114,10 +151,6 @@
     });
   }
 
-  // Filtering: an article matches on title, tags or status; a folder match shows
-  // everything inside it. Matching folders are expanded while a filter is active.
-  const initiallyOpen = new Map(Array.from(categories.querySelectorAll('.directory'), directory => [directory, directory.classList.contains('open')]));
-
   function applyFilter() {
     const terms = filterInput.value.toLowerCase().split(/\s+/).filter(Boolean);
 
@@ -125,7 +158,8 @@
       categories.querySelectorAll('.directory, .file').forEach(item => {
         item.hidden = false;
       });
-      initiallyOpen.forEach((open, directory) => setDirectoryExpanded(directory, open));
+      userOpenState.forEach((open, directory) => setDirectoryExpanded(directory, open));
+      syncExpandAllButton();
       if (emptyMessage) emptyMessage.hidden = true;
       return;
     }
@@ -157,11 +191,18 @@
     filterInput.addEventListener('input', applyFilter);
     filterInput.addEventListener('keydown', event => {
       if (event.key === 'Escape') {
-        filterInput.value = '';
-        applyFilter();
+        if (filterInput.value) {
+          event.stopPropagation();
+          filterInput.value = '';
+          applyFilter();
+        } else {
+          closeDrawers();
+        }
       }
     });
   }
+
+  syncExpandAllButton();
 
   if (window.location.hash === '#index') {
     togglePanel(categories, indexToggle, tags, keywordToggle);
