@@ -1,0 +1,101 @@
+[
+  {
+    "id": "config-development",
+    "split": "development",
+    "group": "config-development",
+    "task": "Synthetic troubleshooting task: invalid configuration",
+    "query": "invalid configuration",
+    "project": "Agent Wiki",
+    "target_titles": [
+      "Agent Wiki LAN Deployment and Automatic Updates"
+    ]
+  },
+  {
+    "id": "config-validation",
+    "split": "validation",
+    "group": "config-validation",
+    "task": "Synthetic troubleshooting task: invalid configuration",
+    "query": "invalid configuration",
+    "project": "Agent Wiki",
+    "target_titles": [
+      "Agent Wiki LAN Deployment and Automatic Updates"
+    ]
+  },
+  {
+    "id": "config-holdout",
+    "split": "holdout",
+    "group": "config-holdout",
+    "task": "Synthetic troubleshooting task: invalid configuration",
+    "query": "invalid configuration",
+    "project": "Agent Wiki",
+    "target_titles": [
+      "Agent Wiki LAN Deployment and Automatic Updates"
+    ]
+  },
+  {
+    "id": "citation-development",
+    "split": "development",
+    "group": "citation-development",
+    "task": "Synthetic research task: AutoResearch notional",
+    "query": "AutoResearch notional",
+    "project": "Agent Wiki",
+    "target_titles": [
+      "Palantir AutoResearch and the Fine-Tuning Ontology: Deep Dive"
+    ]
+  },
+  {
+    "id": "citation-validation",
+    "split": "validation",
+    "group": "citation-validation",
+    "task": "Synthetic research task: AutoResearch notional",
+    "query": "AutoResearch notional",
+    "project": "Agent Wiki",
+    "target_titles": [
+      "Palantir AutoResearch and the Fine-Tuning Ontology: Deep Dive"
+    ]
+  },
+  {
+    "id": "citation-holdout",
+    "split": "holdout",
+    "group": "citation-holdout",
+    "task": "Synthetic research task: AutoResearch notional",
+    "query": "AutoResearch notional",
+    "project": "Agent Wiki",
+    "target_titles": [
+      "Palantir AutoResearch and the Fine-Tuning Ontology: Deep Dive"
+    ]
+  },
+  {
+    "id": "reconcile-development",
+    "split": "development",
+    "group": "reconcile-development",
+    "task": "Synthetic retrieval task: Agent Wiki skills canonical",
+    "query": "Agent Wiki skills canonical",
+    "project": "Agent Wiki",
+    "target_titles": [
+      "Agent Wiki Skills Consolidation 2026-11-06"
+    ]
+  },
+  {
+    "id": "reconcile-validation",
+    "split": "validation",
+    "group": "reconcile-validation",
+    "task": "Synthetic retrieval task: Agent Wiki skills canonical",
+    "query": "Agent Wiki skills canonical",
+    "project": "Agent Wiki",
+    "target_titles": [
+      "Agent Wiki Skills Consolidation 2026-11-06"
+    ]
+  },
+  {
+    "id": "reconcile-holdout",
+    "split": "holdout",
+    "group": "reconcile-holdout",
+    "task": "Synthetic retrieval task: Agent Wiki skills canonical",
+    "query": "Agent Wiki skills canonical",
+    "project": "Agent Wiki",
+    "target_titles": [
+      "Agent Wiki Skills Consolidation 2026-11-06"
+    ]
+  }
+]

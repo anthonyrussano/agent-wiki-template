@@ -16,6 +16,7 @@ const hexoUtilPath = require.resolve('hexo-util', { paths: [require.resolve('hex
 const { slugize } = require(hexoUtilPath);
 const { anchorFromHref, sitePathFromHref, repositoryUrl } = require('./catalog');
 const { frontMatterValue, toPosix } = require('./history');
+const { researchLintProblems } = require('./research-lint');
 
 const GENERIC_TITLES = new Set(['overview', 'meeting notes', 'research', 'notes', 'summary', 'decisions', 'plan', 'timeline', 'scope', 'article title']);
 const KEBAB_FILENAME = /^[a-z0-9]+(?:-[a-z0-9]+)*\.md$/;
@@ -149,7 +150,8 @@ function lint(hexo, catalog, options = {}) {
         return;
       }
 
-      const repoPrefix = new RegExp(`^${repository.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/(?:blob|tree|raw)/${branch}/`);
+      const escapedBranch = branch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const repoPrefix = new RegExp(`^${repository.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/(?:blob|tree|raw)/${escapedBranch}/`);
       if (repository && repoPrefix.test(href)) {
         let repoPath = href.replace(repoPrefix, '').replace(/[?#].*$/, '');
         try {
@@ -189,7 +191,7 @@ function lint(hexo, catalog, options = {}) {
         if (preferred !== tag) report('warn', 'tag-variant', file, lineOf(raw, tag), `Tag "${tag}" duplicates "${preferred}" (used ${spellings.get(preferred)} times).`);
       }
     });
-    if (/^categories:/m.test(raw.split(/\n---/)[0])) {
+    if (/^categories:/m.test(raw.split(/\r?\n---/)[0])) {
       report('warn', 'categories-front-matter', file, lineOf(raw, 'categories:'), 'Remove categories from front matter; the folder sets them.');
     }
     if (!article.categories.length) {
@@ -199,6 +201,7 @@ function lint(hexo, catalog, options = {}) {
       if (raw.includes(marker)) report('warn', 'template-placeholder', file, lineOf(raw, marker), `Template placeholder remains: "${marker}".`);
     });
     if (article.tags.includes('Example')) report('warn', 'template-placeholder', file, lineOf(raw, 'Example'), 'Template tag "Example" remains.');
+    if (article.tags.includes('TAG')) report('warn', 'template-placeholder', file, lineOf(raw, 'TAG'), 'Placeholder tag "TAG" remains.');
     if (!article.has_description) {
       report('info', 'missing-description', file, 1, 'Add a one-sentence `description` for search, the home feed and agent indexes.');
     }
@@ -226,6 +229,36 @@ function lint(hexo, catalog, options = {}) {
       report('warn', 'orphan-artifact', source, 0, 'No article links to this artifact folder.');
     }
   });
+
+  const rawBySource = new Map();
+  catalog.articles.forEach(article => {
+    const post = posts.find(candidate => candidate.path === article.path);
+    if (post) rawBySource.set(article.source, post.raw || '');
+  });
+  const baseRef = options.base || 'origin/main';
+  let hasBaseRef = false;
+  try {
+    git(['rev-parse', '--verify', `${baseRef}^{commit}`], repoRoot);
+    hasBaseRef = true;
+  } catch (error) {
+    hasBaseRef = false;
+  }
+  const existsInBase = file => {
+    if (!hasBaseRef) return true;
+    try {
+      git(['cat-file', '-e', `${baseRef}:${file}`], repoRoot);
+      return true;
+    } catch (error) {
+      return false;
+    }
+  };
+  researchLintProblems({
+    articles: catalog.articles,
+    rawBySource,
+    repoRoot,
+    inScope: file => !changed || changed.has(file),
+    isNewFile: file => !existsInBase(file)
+  }).forEach(problem => report(problem.level, problem.rule, problem.file, problem.line, problem.message));
 
   return problems;
 }

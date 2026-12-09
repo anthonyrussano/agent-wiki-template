@@ -1,0 +1,6 @@
+{
+  "name": "synthetic-agent-workflows",
+  "version": "1.1.0",
+  "provenance": "Authored non-sensitive unit scenarios; oracle facts independently checked against fixture arithmetic and canonical documentation. Not a model benchmark.",
+  "separation": "Adapters receive only tasks.json cases. oracle.json remains in the evaluator. Public holdout is for interface testing, not a secret benchmark."
+}

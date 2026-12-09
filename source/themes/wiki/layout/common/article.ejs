@@ -12,6 +12,7 @@
     const catalog = wiki_catalog();
     const freshness = theme.freshness || {};
     const repositoryUrl = String(resources.repository_url || '').replace(/\/+$/, '');
+    const safeDomId = String(`${post.layout}-${post.slug || 'article'}`).toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/-+/g, '-');
 
     let siblings = [];
     let backlinks = [];
@@ -41,91 +42,127 @@
             + 'updated ' + wiki_time(other.updated) + '</span></li>';
     }
 %>
-<article id="<%= post.layout %>-<%= post.slug %>" class="article article-type-<%= post.layout %>" itemscope itemtype="https://schema.org/Article">
-    <div class="article-inner">
-        <header class="article-header">
-            <div class="article-meta">
-                <%- partial('post/cat') %>
-            </div>
-            <% if (historyEnabled && editUrl && historyUrl && sourceUrl) { %>
-                <nav class="article-actions" aria-label="Article actions">
-                    <% if (newArticleUrl) { %>
-                        <a href="<%= newArticleUrl %>" target="_blank" rel="noopener">New</a>
-                    <% } %>
-                    <a href="<%= editUrl %>" target="_blank" rel="noopener">Edit</a>
-                    <a href="<%= historyUrl %>" target="_blank" rel="noopener">History</a>
-                    <a href="<%= sourceUrl %>" target="_blank" rel="noopener">Source</a>
-                    <% if (article) { %>
-                        <a href="<%- article.markdown_href %>" title="Markdown with metadata, for agents and copy/paste" type="text/markdown">Markdown</a>
-                    <% } %>
-                </nav>
-            <% } %>
-            <h1 class="article-title" itemprop="headline"><%= post.title %></h1>
-            <% if (article) { %>
-                <div class="article-info">
-                    <% if (article.status) { %><span class="status-badge"><%= article.status %></span><% } %>
-                    <span class="fresh-badge" data-created="<%= article.created %>" data-updated="<%= article.updated %>" hidden></span>
-                    <% if (article.uncommitted) { %><span class="status-badge status-local" title="Shown only in local previews">Uncommitted changes</span><% } %>
-                    <span><i class="fa fa-pencil" aria-hidden="true"></i> Updated <%- wiki_time(article.updated, { relative: 'append' }) %><meta itemprop="dateModified" content="<%= article.updated %>"></span>
-                    <span><i class="fa fa-calendar-plus-o" aria-hidden="true"></i> Created <%- wiki_time(article.created, { relative: false }) %><meta itemprop="dateCreated" content="<%= article.created %>"></span>
-                    <% if (article.revisions) { %>
-                        <span><i class="fa fa-history" aria-hidden="true"></i> <% if (historyUrl) { %><a href="<%= historyUrl %>" target="_blank" rel="noopener"><% } %><%= article.revisions %> revision<%= article.revisions === 1 ? '' : 's' %><% if (historyUrl) { %></a><% } %></span>
-                    <% } %>
-                    <span><i class="fa fa-clock-o" aria-hidden="true"></i> <%= article.reading_minutes %> min read</span>
-                    <% if (article.last_commit) { %>
-                        <span class="article-last-change"><i class="fa fa-code-fork" aria-hidden="true"></i> Last change:
-                            <% if (repositoryUrl) { %><a href="<%= repositoryUrl %>/commit/<%= article.last_commit.hash %>" target="_blank" rel="noopener"><%= article.last_commit.subject %></a><% } else { %><%= article.last_commit.subject %><% } %>
-                        </span>
-                    <% } %>
+<div class="article-shell<%- outline ? ' has-toc' : '' %>">
+    <article id="<%= safeDomId %>" class="article article-type-<%= post.layout %>" itemscope itemtype="https://schema.org/Article">
+        <div class="article-inner">
+            <header class="article-header">
+                <div class="article-topbar">
+                    <div class="article-meta">
+                        <%- partial('post/cat') %>
+                    </div>
+                    <nav class="article-actions" aria-label="Article actions">
+                        <% if (article) { %>
+                            <button type="button" class="action-pill action-pill-accent" data-copy-markdown="<%- article.markdown_href %>" title="Copy full Markdown with metadata for pasting into Codex or Claude">
+                                <i class="fa fa-clipboard" aria-hidden="true"></i> <span>Copy Markdown</span>
+                            </button>
+                            <details class="agent-menu">
+                                <summary class="action-pill" title="Machine-readable exports for agents">
+                                    <i class="fa fa-terminal" aria-hidden="true"></i> For agents
+                                </summary>
+                                <div class="agent-menu-popover">
+                                    <a href="<%- article.markdown_href %>" type="text/markdown"><i class="fa fa-file-text-o" aria-hidden="true"></i> Raw Markdown (<code>index.md</code>)</a>
+                                    <a href="<%- url_for('llms.txt') %>"><i class="fa fa-list-alt" aria-hidden="true"></i> Agent index (<code>llms.txt</code>)</a>
+                                    <a href="<%- url_for('api/articles.json') %>"><i class="fa fa-code" aria-hidden="true"></i> Catalog JSON (<code>articles.json</code>)</a>
+                                    <button type="button" class="agent-menu-copy" data-copy-text='node source/bin/wiki.js context "<%= post.title.replace(/"/g, '\\"') %>"'>
+                                        <i class="fa fa-terminal" aria-hidden="true"></i> <span>Copy CLI context command</span>
+                                    </button>
+                                </div>
+                            </details>
+                        <% } %>
+                        <% if (historyEnabled && editUrl && historyUrl && sourceUrl) { %>
+                            <a class="action-pill" href="<%= editUrl %>" target="_blank" rel="noopener"><i class="fa fa-pencil" aria-hidden="true"></i> Edit</a>
+                            <a class="action-pill" href="<%= historyUrl %>" target="_blank" rel="noopener"><i class="fa fa-history" aria-hidden="true"></i> History</a>
+                            <a class="action-pill" href="<%= sourceUrl %>" target="_blank" rel="noopener">Source</a>
+                            <% if (newArticleUrl) { %>
+                                <a class="action-pill" href="<%= newArticleUrl %>" target="_blank" rel="noopener">New</a>
+                            <% } %>
+                        <% } %>
+                    </nav>
                 </div>
-                <% if (article.has_description) { %>
-                    <p class="article-description" itemprop="description"><%= article.description %></p>
-                <% } %>
-                <p class="stale-notice" data-updated="<%= article.updated %>" data-stale-days="<%= freshness.stale_days || 180 %>" hidden>
-                    <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
-                    This article has not been updated for <span data-stale-age></span>. Verify time-sensitive facts before relying on them.
-                </p>
-            <% } %>
-            <% if (imageUrl) { %>
-                <img class="article-image" src="<%= imageUrl %>" alt="<%= imageAlt %>" width="200" decoding="async">
-            <% } %>
-            <% if ((post.tags && post.tags.length) || outline) { %>
-                <aside class="article-summary" aria-label="Article summary">
-                    <% if (post.tags && post.tags.length) { %>
-                        <h2>Keywords</h2>
-                        <%- list_tags(post.tags, { show_count: false, style: 'link', separator: ', ' }) %>
+
+                <h1 class="article-title" itemprop="headline"><%= post.title %></h1>
+
+                <% if (article) { %>
+                    <div class="article-info">
+                        <% if (article.status) { %><span class="status-badge"><%= article.status %></span><% } %>
+                        <span class="fresh-badge" data-created="<%= article.created %>" data-updated="<%= article.updated %>" hidden></span>
+                        <% if (article.uncommitted) { %><span class="status-badge status-local" title="Shown only in local previews">Uncommitted changes</span><% } %>
+                        <span><i class="fa fa-pencil" aria-hidden="true"></i> Updated <%- wiki_time(article.updated, { relative: 'append' }) %><meta itemprop="dateModified" content="<%= article.updated %>"></span>
+                        <span><i class="fa fa-calendar-plus-o" aria-hidden="true"></i> Created <%- wiki_time(article.created, { relative: false }) %><meta itemprop="dateCreated" content="<%= article.created %>"></span>
+                        <% if (article.revisions) { %>
+                            <span><i class="fa fa-history" aria-hidden="true"></i> <% if (historyUrl) { %><a href="<%= historyUrl %>" target="_blank" rel="noopener"><% } %><%= article.revisions %> revision<%= article.revisions === 1 ? '' : 's' %><% if (historyUrl) { %></a><% } %></span>
+                        <% } %>
+                        <span><i class="fa fa-clock-o" aria-hidden="true"></i> <%= article.reading_minutes %> min read</span>
+                        <% if (article.last_commit) { %>
+                            <span class="article-last-change"><i class="fa fa-code-fork" aria-hidden="true"></i> Last change:
+                                <% if (repositoryUrl) { %><a href="<%= repositoryUrl %>/commit/<%= article.last_commit.hash %>" target="_blank" rel="noopener"><%= article.last_commit.subject %></a><% } else { %><%= article.last_commit.subject %><% } %>
+                            </span>
+                        <% } %>
+                    </div>
+                    <% if (article.has_description) { %>
+                        <p class="article-description" itemprop="description"><%= article.description %></p>
                     <% } %>
-                    <% if (outline) { %>
-                        <h2>Outline</h2>
+                    <p class="stale-notice" data-updated="<%= article.updated %>" data-stale-days="<%= freshness.stale_days || 180 %>" hidden>
+                        <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
+                        This article has not been updated for <span data-stale-age></span>. Verify time-sensitive facts before relying on them.
+                    </p>
+                <% } %>
+
+                <% if (post.tags && post.tags.length) { %>
+                    <div class="article-tag-pills" aria-label="Keywords">
+                        <% post.tags.forEach(function (tag) { %>
+                            <a class="tag-pill" href="<%- url_for(tag.path) %>"><%= tag.name %></a>
+                        <% }); %>
+                    </div>
+                <% } %>
+
+                <% if (imageUrl) { %>
+                    <img class="article-image" src="<%= imageUrl %>" alt="<%= imageAlt %>" width="200" decoding="async">
+                <% } %>
+
+                <% if (outline) { %>
+                    <details class="article-toc-mobile">
+                        <summary><i class="fa fa-list" aria-hidden="true"></i> On this page</summary>
                         <nav aria-label="Table of contents"><%- outline %></nav>
+                    </details>
+                <% } %>
+            </header>
+
+            <div class="article-entry" itemprop="articleBody">
+                <%- post.content %>
+            </div>
+
+            <% if (siblings.length || backlinks.length || related.length) { %>
+                <footer class="article-footer-nav" aria-label="Related articles">
+                    <% if (siblings.length) { %>
+                        <section>
+                            <h2>More in <%= scopeName %></h2>
+                            <ul class="article-list"><% siblings.forEach(function (other) { %><%- articleItem(other) %><% }); %></ul>
+                        </section>
                     <% } %>
-                </aside>
+                    <% if (backlinks.length) { %>
+                        <section>
+                            <h2>Referenced by</h2>
+                            <ul class="article-list"><% backlinks.forEach(function (other) { %><%- articleItem(other) %><% }); %></ul>
+                        </section>
+                    <% } %>
+                    <% if (related.length) { %>
+                        <section>
+                            <h2>Related</h2>
+                            <ul class="article-list"><% related.forEach(function (other) { %><%- articleItem(other) %><% }); %></ul>
+                        </section>
+                    <% } %>
+                </footer>
             <% } %>
-        </header>
-        <div class="article-entry" itemprop="articleBody">
-            <%- post.content %>
         </div>
-        <% if (siblings.length || backlinks.length || related.length) { %>
-            <footer class="article-footer-nav" aria-label="Related articles">
-                <% if (siblings.length) { %>
-                    <section>
-                        <h2>More in <%= scopeName %></h2>
-                        <ul class="article-list"><% siblings.forEach(function (other) { %><%- articleItem(other) %><% }); %></ul>
-                    </section>
-                <% } %>
-                <% if (backlinks.length) { %>
-                    <section>
-                        <h2>Referenced by</h2>
-                        <ul class="article-list"><% backlinks.forEach(function (other) { %><%- articleItem(other) %><% }); %></ul>
-                    </section>
-                <% } %>
-                <% if (related.length) { %>
-                    <section>
-                        <h2>Related</h2>
-                        <ul class="article-list"><% related.forEach(function (other) { %><%- articleItem(other) %><% }); %></ul>
-                    </section>
-                <% } %>
-            </footer>
-        <% } %>
-    </div>
-</article>
+    </article>
+
+    <% if (outline) { %>
+        <aside class="article-toc-aside" aria-label="On this page">
+            <div class="article-toc-sticky">
+                <h2 class="article-toc-heading">On this page</h2>
+                <nav class="article-toc-nav" aria-label="Table of contents"><%- outline %></nav>
+            </div>
+        </aside>
+    <% } %>
+</div>

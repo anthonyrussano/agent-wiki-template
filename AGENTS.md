@@ -135,6 +135,13 @@ Directory placement supplies categories; do not duplicate them in front matter. 
 
 Use headings that fit the material rather than forcing every article into a rigid template. Common useful sections are Summary, Context, Findings, Procedure, Validation, Limitations, Follow-up, and Sources.
 
+
+## Included skills and Agent Learning
+
+- Canonical skills live under `.agents/skills/` (`agent-wiki-documentation`, `agent-wiki-research`, `agent-learning`, and `agent-wiki-triage`) with matching symlinks in `.claude/skills/`. Validate skill changes with `python3 scripts/validate-skills.py` and `python3 -m unittest discover -s tests/skills -v`.
+- Research articles record external citations in `source/data/ingest-log.md` via `node source/bin/wiki.js ingest` with archived copies under `source/content/artifacts/ARTICLE_SLUG/` (using `.md.txt` or `.html.txt` for downloaded text/HTML) or a fetch-failure reason.
+- Optional structured experience capture and analytics live in `learning/`. Private session records never belong in Git, images, or static wiki exports. Validate `learning/` changes with `python3 -m unittest discover -s learning/tests -v`.
+
 ## Validate
 
 Lint every article change before building:

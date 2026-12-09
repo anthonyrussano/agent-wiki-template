@@ -64,24 +64,31 @@ hexo.extend.console.register('wiki', 'Search, read, scaffold and lint wiki artic
     { name: 'search <query>', desc: 'Ranked article search (same ranking as the site)' },
     { name: 'context <name>', desc: 'Print a project, folder or article (with metadata) as Markdown' },
     { name: 'projects', desc: 'List folders with article counts and last update' },
+    { name: 'tags', desc: 'List canonical tags with article counts' },
+    { name: 'stats', desc: 'Summary of articles, projects, tags and recent activity' },
     { name: 'recent', desc: 'List recent changes from Git history' },
     { name: 'new', desc: 'Create an article from the template' },
-    { name: 'lint', desc: 'Check front matter, links, tags, artifacts and secrets' }
+    { name: 'lint', desc: 'Check front matter, links, tags, artifacts, secrets and research index rules' },
+    { name: 'health', desc: 'Report stale pages, index drift and citation coverage' },
+    { name: 'ingest', desc: 'Append a source artifact or fetch-failure record to the ingest log' }
   ],
   options: [
-    { name: '--json', desc: 'Machine-readable output (search, context, projects, recent, lint)' },
+    { name: '--json', desc: 'Machine-readable output (search, context, projects, tags, stats, recent, lint, health)' },
     { name: '--list', desc: 'context: metadata only, without article bodies' },
     { name: '--limit <n>', desc: 'search/recent: number of results' },
+    { name: '--remote <url>', desc: 'search: query a remote site search.json' },
     { name: '--days <n>', desc: 'recent: only changes from the last n days' },
     { name: '--title <title>', desc: 'new: article title (required)' },
     { name: '--project <name>', desc: 'new: Active Projects folder' },
     { name: '--category <path>', desc: 'new: subject folder, for example "Reference/Authoring"' },
     { name: '--tags <a,b>', desc: 'new: comma-separated tags' },
     { name: '--description <text>', desc: 'new: one-sentence summary' },
+    { name: '--status <text>', desc: 'new: initial article status badge' },
+    { name: '--overview', desc: 'new: mark article as project/folder overview' },
     { name: '--dry-run', desc: 'new: print the file without writing it' },
     { name: '--all', desc: 'lint: apply style rules to every article, not only changed ones' },
     { name: '--base <ref>', desc: 'lint: Git ref that defines changed files (default origin/main)' },
-    { name: '--strict', desc: 'lint: exit non-zero on warnings too' }
+    { name: '--strict', desc: 'lint/health: exit non-zero on warnings too' }
   ]
 }, function wikiCommand(args) {
   return cli.run(this, args, () => catalog(this));

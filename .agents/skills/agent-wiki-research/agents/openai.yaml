@@ -1,0 +1,4 @@
+interface:
+  display_name: "Agent Wiki Research"
+  short_description: "Investigate sources for central wiki research articles"
+  default_prompt: "Use $agent-wiki-research to investigate these sources and prepare a supported Agent Wiki article. Follow the authorized delivery scope."

@@ -26,19 +26,21 @@
         <div class="timeline-row">
             <span class="node"></span>
             <div class="content">
-                <h1 itemprop="name">
-                    <b><a class="timeline-article-title" href="<%- article.href %>"><%= article.title %></a></b>
+                <h2 itemprop="name">
+                    <a class="timeline-article-title" href="<%- article.href %>"><%= article.title %></a>
                     <span class="fresh-badge" data-created="<%= article.created %>" data-updated="<%= article.updated %>" hidden></span>
                     <% if (article.status) { %><span class="status-badge"><%= article.status %></span><% } %>
-                </h1>
+                </h2>
                 <% if (article.description) { %><p class="timeline-description"><%= article.description %></p><% } %>
-                <div class="article-meta">
-                    <div class="article-dates">Updated <%- wiki_time(article.updated, { relative: 'append' }) %> · <%= article.revisions %> revision<%= article.revisions === 1 ? '' : 's' %></div>
+                <div class="timeline-meta">
+                    <span class="timeline-meta-item"><i class="fa fa-clock-o" aria-hidden="true"></i> Updated <%- wiki_time(article.updated, { relative: 'append' }) %> · <%= article.revisions %> revision<%= article.revisions === 1 ? '' : 's' %></span>
                     <% if (article.categories.length) { %>
-                        <div class="article-category">Category: <a href="<%- article.category_href %>"><%= article.categories.join(' › ') %></a></div>
+                        <span class="timeline-meta-item"><i class="fa fa-folder-o" aria-hidden="true"></i> <a href="<%- article.category_href %>"><%= article.categories.join(' › ') %></a></span>
                     <% } %>
                     <% if (article.tag_links.length) { %>
-                        <div class="article-tag">Keywords: <% article.tag_links.forEach(function (tag, index) { %><%- index ? ', ' : '' %><a class="tag-link" href="<%- tag.href %>"><%= tag.name %></a><% }); %></div>
+                        <span class="timeline-meta-tags">
+                            <% article.tag_links.forEach(function (tag) { %><a class="tag-pill" href="<%- tag.href %>"><%= tag.name %></a><% }); %>
+                        </span>
                     <% } %>
                 </div>
             </div>

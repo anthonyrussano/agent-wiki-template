@@ -1,0 +1,25 @@
+services:
+  learning:
+    image: ${LEARNING_IMAGE:?Select an exact revision-tagged learning image}
+    restart: unless-stopped
+    init: true
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    ports: ["127.0.0.1:8091:8091"]
+    environment:
+      LEARNING_DB: /data/learning.db
+      LEARNING_CREDENTIALS: /run/learning/clients.json
+    volumes:
+      - /var/lib/agent-learning/data:/data
+      - /etc/agent-learning/auth:/run/learning:ro
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=32m,uid=10001,gid=10001,mode=1770"]
+    cpus: 0.5
+    mem_limit: 256m
+    pids_limit: 128
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"

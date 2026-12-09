@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily Agent Learning SQLite snapshots
+
+[Timer]
+OnCalendar=*-*-* 03:30:00 America/Los_Angeles
+Persistent=true
+RandomizedDelaySec=120
+
+[Install]
+WantedBy=timers.target

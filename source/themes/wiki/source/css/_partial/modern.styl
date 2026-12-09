@@ -1,0 +1,1610 @@
+// Complete self-contained Agent Wiki design system (Light & Dark CSS tokens).
+// Zero legacy Icarus overrides; every surface, text, border, and badge uses tokens.
+
+:root
+    --bg-canvas: #f6f8fa
+    --bg-surface: #ffffff
+    --bg-subtle: #f1f4f8
+    --bg-elevated: #ffffff
+    --bg-hover: #eaeef2
+    --bg-accent-soft: #ddf4ff
+    --bg-mark: #fff1a8
+    --bg-stale: #fff8e6
+    --border: #d8dee4
+    --border-strong: #bfc7d1
+    --ink: #1f2328
+    --ink-secondary: #424a53
+    --ink-muted: #59636e
+    --link: #0969da
+    --link-hover: #0550ae
+    --accent: #0969da
+    --accent-ink: #ffffff
+    --code-bg: #f1f4f8
+    --code-ink: #b54708
+    --pre-bg: #161b22
+    --pre-border: #30363d
+    --pre-ink: #e6edf3
+    --badge-new: #1a7f37
+    --badge-updated: #0969da
+    --badge-moved: #8250df
+    --badge-removed: #cf222e
+    --badge-stale: #9a6700
+    --shadow-sm: 0 1px 2px rgba(31, 35, 40, 0.06)
+    --shadow-md: 0 8px 24px rgba(31, 35, 40, 0.12)
+    --shadow-lg: 0 20px 50px rgba(31, 35, 40, 0.22)
+    --radius-sm: 6px
+    --radius-md: 10px
+    --radius-lg: 14px
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Roboto, "Helvetica Neue", Arial, sans-serif
+    --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace
+
+html[data-theme="dark"]
+    --bg-canvas: #0d1117
+    --bg-surface: #161b22
+    --bg-subtle: #1c2128
+    --bg-elevated: #1c2128
+    --bg-hover: #262c36
+    --bg-accent-soft: rgba(56, 139, 253, 0.16)
+    --bg-mark: rgba(210, 153, 34, 0.38)
+    --bg-stale: rgba(187, 128, 9, 0.16)
+    --border: #30363d
+    --border-strong: #484f58
+    --ink: #e6edf3
+    --ink-secondary: #c9d1d9
+    --ink-muted: #9198a1
+    --link: #58a6ff
+    --link-hover: #79c0ff
+    --accent: #2f81f7
+    --accent-ink: #ffffff
+    --code-bg: #21262d
+    --code-ink: #ffa657
+    --pre-bg: #0b0f14
+    --pre-border: #30363d
+    --pre-ink: #e6edf3
+    --badge-new: #238636
+    --badge-updated: #1f6feb
+    --badge-moved: #8957e5
+    --badge-removed: #da3633
+    --badge-stale: #d29922
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.32)
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.48)
+    --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.68)
+
+*, *::before, *::after
+    box-sizing: border-box
+
+[hidden]
+    display: none !important
+
+html, body
+    height: auto
+    min-height: 100%
+
+body
+    background: var(--bg-canvas)
+    color: var(--ink)
+    font-family: var(--font-sans)
+    font-size: 15.5px
+    line-height: 1.65
+    -webkit-font-smoothing: antialiased
+
+body.modal-open
+    overflow: hidden
+
+a, a:visited
+    color: var(--link)
+    text-decoration: none
+    &:hover
+        color: var(--link-hover)
+        text-decoration: underline
+
+strong, b
+    font-weight: 650
+
+em, i
+    font-style: italic
+
+.fa
+    font-style: normal
+
+code
+    font-family: var(--font-mono)
+    font-size: 0.86em
+    background: var(--code-bg)
+    color: var(--code-ink)
+    padding: 0.14em 0.42em
+    border-radius: 4px
+    margin: 0
+
+kbd
+    font-family: var(--font-mono)
+    font-size: 0.78em
+    padding: 2px 6px
+    border: 1px solid var(--border-strong)
+    border-radius: 5px
+    background: var(--bg-subtle)
+    color: var(--ink-muted)
+
+time[title]
+    cursor: help
+
+.skip-link
+    position: absolute
+    left: -9999px
+    top: 8px
+    z-index: 999
+    padding: 8px 14px
+    background: var(--accent)
+    color: var(--accent-ink) !important
+    border-radius: var(--radius-sm)
+    font-weight: 600
+    &:focus
+        left: 12px
+
+// Sticky Top Brand Navbar
+.site-header
+    position: sticky
+    top: 0
+    z-index: 60
+    background: var(--bg-surface)
+    border-bottom: 1px solid var(--border)
+    box-shadow: var(--shadow-sm)
+
+.site-header-inner
+    max-width: 1240px
+    margin: 0 auto
+    padding: 10px 20px
+    display: flex
+    align-items: center
+    gap: 16px
+    flex-wrap: wrap
+
+.site-brand, .site-brand:visited
+    display: inline-flex
+    align-items: center
+    gap: 10px
+    color: var(--ink)
+    font-weight: 700
+    font-size: 1.05rem
+    letter-spacing: -0.01em
+    text-decoration: none
+    flex-shrink: 0
+    &:hover
+        color: var(--link)
+        text-decoration: none
+
+.site-brand-mark
+    display: inline-flex
+    align-items: center
+    justify-content: center
+    width: 32px
+    height: 32px
+    border-radius: 8px
+    background: var(--accent)
+    color: var(--accent-ink)
+
+.site-nav
+    display: flex
+    align-items: center
+    gap: 4px
+    flex: 1 1 auto
+    flex-wrap: wrap
+
+.site-nav-item, .site-nav-item:visited
+    display: inline-flex
+    align-items: center
+    gap: 6px
+    padding: 6px 12px
+    border: 0
+    border-radius: var(--radius-sm)
+    background: transparent
+    color: var(--ink-secondary)
+    font: inherit
+    font-size: 0.92rem
+    font-weight: 500
+    cursor: pointer
+    text-decoration: none
+    transition: background 0.15s ease, color 0.15s ease
+    &:hover, &:focus-visible
+        background: var(--bg-hover)
+        color: var(--ink)
+        text-decoration: none
+    &[aria-current="page"], &.is-active
+        background: var(--bg-accent-soft)
+        color: var(--link)
+        font-weight: 600
+
+.site-header-actions
+    display: flex
+    align-items: center
+    gap: 8px
+    margin-left: auto
+
+.search-trigger
+    display: inline-flex
+    align-items: center
+    gap: 10px
+    padding: 6px 12px
+    min-width: 190px
+    border: 1px solid var(--border-strong)
+    border-radius: var(--radius-sm)
+    background: var(--bg-subtle)
+    color: var(--ink-muted)
+    font: inherit
+    font-size: 0.88rem
+    cursor: pointer
+    transition: border-color 0.15s ease, background 0.15s ease
+    &:hover, &:focus-visible
+        border-color: var(--link)
+        background: var(--bg-surface)
+        color: var(--ink)
+    .search-trigger-label
+        flex: 1 1 auto
+        text-align: left
+    .search-trigger-kbd
+        font-size: 0.75rem
+        padding: 1px 6px
+
+.icon-button
+    display: inline-flex
+    align-items: center
+    justify-content: center
+    width: 36px
+    height: 36px
+    border: 1px solid var(--border)
+    border-radius: var(--radius-sm)
+    background: var(--bg-subtle)
+    color: var(--ink-secondary)
+    font-size: 1rem
+    cursor: pointer
+    &:hover, &:focus-visible
+        border-color: var(--link)
+        color: var(--link)
+        background: var(--bg-surface)
+
+// Container
+#container
+    height: auto
+    & > .outer
+        max-width: 1240px
+        margin: 24px auto 40px
+        padding: 0 20px
+
+.site-main
+    width: 100%
+    outline: none
+
+// Nav Drawers (Index & Keywords)
+.nav-drawer
+    background: var(--bg-surface)
+    border: 1px solid var(--border)
+    border-radius: var(--radius-md)
+    padding: 18px 20px
+    margin-bottom: 22px
+    box-shadow: var(--shadow-md)
+
+.nav-drawer-header
+    display: flex
+    align-items: center
+    justify-content: space-between
+    gap: 12px
+    padding-bottom: 12px
+    margin-bottom: 14px
+    border-bottom: 1px solid var(--border)
+    h2
+        margin: 0
+        font-size: 1.05rem
+        font-weight: 700
+        color: var(--ink)
+
+.nav-drawer-actions
+    display: flex
+    align-items: center
+    gap: 8px
+
+.nav-drawer-close
+    display: inline-flex
+    align-items: center
+    justify-content: center
+    width: 30px
+    height: 30px
+    border: 1px solid var(--border)
+    border-radius: var(--radius-sm)
+    background: var(--bg-subtle)
+    color: var(--ink-muted)
+    cursor: pointer
+    &:hover
+        color: var(--ink)
+        border-color: var(--border-strong)
+
+.tagcloud-items
+    display: flex
+    flex-wrap: wrap
+    gap: 8px
+    a, a:visited
+        display: inline-block
+        padding: 4px 11px
+        border: 1px solid var(--border)
+        border-radius: 999px
+        background: var(--bg-subtle)
+        color: var(--ink-secondary)
+        line-height: 1.35
+        text-decoration: none
+        &:hover
+            border-color: var(--link)
+            color: var(--link)
+            background: var(--bg-accent-soft)
+            text-decoration: none
+
+// Index Tree
+.index-controls
+    display: flex
+    flex-wrap: wrap
+    align-items: center
+    gap: 10px 14px
+    margin-bottom: 14px
+
+.index-filter
+    flex: 1 1 240px
+    padding: 8px 12px
+    border: 1px solid var(--border-strong)
+    border-radius: var(--radius-sm)
+    background: var(--bg-canvas)
+    color: var(--ink)
+    font: inherit
+    font-size: 0.92rem
+    &:focus
+        outline: 2px solid var(--link)
+        outline-offset: 1px
+        border-color: var(--link)
+
+.index-sort
+    font-size: 0.88rem
+    color: var(--ink-muted)
+    select
+        margin-left: 6px
+        padding: 5px 8px
+        border: 1px solid var(--border-strong)
+        border-radius: var(--radius-sm)
+        background: var(--bg-canvas)
+        color: var(--ink)
+        font: inherit
+
+.index-summary
+    font-size: 0.85rem
+    color: var(--ink-muted)
+
+.index-empty
+    color: var(--ink-muted)
+    font-style: italic
+    margin-top: 8px
+
+#categories
+    max-height: 68vh
+    overflow-y: auto
+    font-size: 0.9rem
+    ul.category-tree
+        list-style: none
+        margin: 0
+        padding: 0
+        ul.category-tree
+            padding-left: 18px
+            margin-top: 2px
+            border-left: 1px solid var(--border)
+            margin-left: 10px
+    li.directory > ul.category-tree
+        display: none
+    li.directory.open > ul.category-tree
+        display: block
+    .directory-row
+        display: flex
+        align-items: center
+        justify-content: space-between
+        gap: 8px
+        border-radius: var(--radius-sm)
+        padding: 4px 6px
+        &:hover
+            background: var(--bg-hover)
+        > button
+            flex: 1 1 auto
+            min-width: 0
+            display: flex
+            align-items: center
+            gap: 8px
+            border: 0
+            background: transparent
+            color: var(--ink)
+            font: inherit
+            font-weight: 600
+            text-align: left
+            cursor: pointer
+            padding: 2px 0
+            .fa
+                color: var(--link)
+                width: 16px
+                text-align: center
+    li.file
+        display: flex
+        align-items: center
+        gap: 8px
+        padding: 5px 8px
+        border-radius: var(--radius-sm)
+        &:hover
+            background: var(--bg-hover)
+        &.active
+            background: var(--bg-accent-soft)
+            > a
+                font-weight: 600
+                color: var(--link)
+        > a, > a:visited
+            flex: 1 1 auto
+            min-width: 0
+            color: var(--ink-secondary)
+            &:hover
+                color: var(--link)
+    .tree-meta
+        display: inline-flex
+        align-items: center
+        gap: 6px
+        flex: 0 0 auto
+        font-weight: 400
+    .tree-folder-link, .tree-folder-link:visited
+        display: inline-block
+        font-size: 0.76rem
+        padding: 1px 7px
+        border-radius: 4px
+        border: 1px solid var(--border)
+        background: var(--bg-surface)
+        color: var(--ink-muted)
+        text-decoration: none
+        &:hover
+            color: var(--link)
+            border-color: var(--link)
+            text-decoration: none
+    .tree-count
+        min-width: 20px
+        padding: 0 6px
+        border-radius: 999px
+        background: var(--bg-subtle)
+        color: var(--ink-muted)
+        border: 1px solid var(--border)
+        font-size: 0.74rem
+        text-align: center
+    .tree-date
+        min-width: 30px
+        color: var(--ink-muted)
+        font-size: 0.78rem
+        text-align: right
+    .fresh-badge, .status-badge
+        font-size: 0.68rem
+        line-height: 15px
+
+// Command-Palette Search Modal
+.search-modal
+    position: fixed
+    inset: 0
+    z-index: 120
+    display: flex
+    align-items: flex-start
+    justify-content: center
+    padding: 7vh 16px 24px
+
+.search-modal-backdrop
+    position: fixed
+    inset: 0
+    background: rgba(13, 17, 23, 0.62)
+    backdrop-filter: blur(3px)
+
+.search-modal-panel
+    position: relative
+    z-index: 1
+    width: 100%
+    max-width: 740px
+    max-height: 84vh
+    display: flex
+    flex-direction: column
+    background: var(--bg-surface)
+    border: 1px solid var(--border-strong)
+    border-radius: var(--radius-lg)
+    box-shadow: var(--shadow-lg)
+    overflow: hidden
+
+.search-modal-bar
+    display: flex
+    align-items: center
+    gap: 10px
+    padding: 12px 16px
+    border-bottom: 1px solid var(--border)
+
+.search-modal-icon
+    color: var(--ink-muted)
+    font-size: 1.05rem
+
+.search-modal-bar .ins-search-input
+    flex: 1 1 auto
+    width: 100%
+    border: 0
+    outline: none
+    background: transparent
+    color: var(--ink)
+    font-family: var(--font-sans)
+    font-size: 1.05rem
+    font-weight: 400
+    padding: 4px 0
+    &::placeholder
+        color: var(--ink-muted)
+    &::-webkit-search-cancel-button
+        -webkit-appearance: none
+        appearance: none
+
+.search-modal-clear, .search-modal-close
+    padding: 4px 9px
+    border: 1px solid var(--border)
+    border-radius: 5px
+    background: var(--bg-subtle)
+    color: var(--ink-muted)
+    font-family: var(--font-mono)
+    font-size: 0.75rem
+    cursor: pointer
+    &:hover
+        color: var(--ink)
+        border-color: var(--border-strong)
+
+.search-quick-chips
+    display: flex
+    align-items: center
+    flex-wrap: wrap
+    gap: 6px
+    padding: 10px 16px 0
+
+.search-chips-label
+    font-size: 0.78rem
+    font-weight: 600
+    color: var(--ink-muted)
+    margin-right: 2px
+
+.search-chip
+    padding: 4px 11px
+    border: 1px solid var(--border-strong)
+    border-radius: 999px
+    background: var(--bg-subtle)
+    color: var(--ink-secondary)
+    font: inherit
+    font-size: 0.8rem
+    font-weight: 500
+    cursor: pointer
+    transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease
+    &:hover, &:focus-visible
+        border-color: var(--link)
+        color: var(--link)
+        background: var(--bg-accent-soft)
+    &.is-active, &[aria-pressed="true"]
+        background: var(--accent)
+        border-color: var(--accent)
+        color: var(--accent-ink)
+        font-weight: 600
+
+.search-help
+    margin: 8px 16px 0
+    font-size: 0.78rem
+    color: var(--ink-muted)
+
+.search-summary
+    margin: 8px 16px 0
+    font-size: 0.8rem
+    font-weight: 600
+    color: var(--ink-muted)
+
+.search-modal-results
+    overflow-y: auto
+    padding: 8px 16px 16px
+    flex: 1 1 auto
+    background: var(--bg-surface)
+
+#local-search-result
+    background: transparent
+    mark
+        background: var(--bg-mark)
+        color: var(--ink)
+        padding: 0 2px
+        border-radius: 3px
+    .local-search-empty
+        margin: 14px 0
+        color: var(--ink-muted)
+        font-style: italic
+
+.search-result-list
+    list-style: none
+    margin: 6px 0 0
+    padding: 0
+    li
+        padding: 12px 10px
+        border-bottom: 1px solid var(--border)
+        border-radius: var(--radius-sm)
+        &:hover
+            background: var(--bg-subtle)
+        &:last-child
+            border-bottom: 0
+
+.search-result-title, .search-result-title:visited
+    display: inline-block
+    font-size: 1rem
+    font-weight: 650
+    color: var(--link)
+    margin-bottom: 3px
+    &:focus-visible
+        outline: 2px solid var(--link)
+        outline-offset: 2px
+
+.search-result-meta
+    font-size: 0.8rem
+    color: var(--ink-muted)
+    span + span::before
+        content: " · "
+        color: var(--ink-muted)
+
+.search-result-section, .search-result-section:visited
+    display: inline-block
+    margin-top: 4px
+    font-size: 0.85rem
+    color: var(--link)
+
+.search-result-snippet
+    margin: 5px 0 0
+    color: var(--ink-secondary)
+    font-size: 0.9rem
+    line-height: 1.5
+
+// Shared Panels, Buttons & Badges
+.wiki-panel
+    background: var(--bg-surface)
+    border: 1px solid var(--border)
+    border-radius: var(--radius-md)
+    padding: 0 22px 22px
+    margin-bottom: 20px
+    box-shadow: var(--shadow-sm)
+
+.wiki-panel-header
+    display: flex
+    align-items: center
+    justify-content: space-between
+    gap: 12px
+    margin: 0 -22px 16px
+    padding: 14px 22px
+    border-bottom: 1px solid var(--border)
+    h1, h2
+        margin: 0
+        font-size: 1.12rem
+        font-weight: 700
+        color: var(--ink)
+        .fa
+            color: var(--link)
+            margin-right: 6px
+    a
+        font-size: 0.88rem
+        font-weight: 500
+        white-space: nowrap
+
+.wiki-panel-note
+    font-size: 0.86rem
+    color: var(--ink-muted)
+
+.wiki-empty
+    color: var(--ink-muted)
+    font-style: italic
+    margin: 12px 0
+
+.wiki-button
+    display: inline-flex
+    align-items: center
+    gap: 6px
+    margin-top: 12px
+    padding: 7px 14px
+    border: 1px solid var(--border-strong)
+    border-radius: var(--radius-sm)
+    background: var(--bg-subtle)
+    color: var(--ink)
+    font: inherit
+    font-size: 0.88rem
+    font-weight: 500
+    cursor: pointer
+    &:hover, &:focus-visible
+        background: var(--accent)
+        border-color: var(--accent)
+        color: var(--accent-ink)
+
+.wiki-button-sm
+    margin-top: 0
+    padding: 4px 10px
+    font-size: 0.82rem
+
+.fresh-badge, .status-badge, .change-badge
+    display: inline-block
+    padding: 1px 7px
+    border-radius: 4px
+    font-size: 0.7rem
+    font-weight: 700
+    line-height: 16px
+    letter-spacing: 0.02em
+    text-transform: uppercase
+    vertical-align: middle
+    white-space: nowrap
+
+.fresh-badge
+    color: #fff
+    &.fresh-new
+        background: var(--badge-new)
+    &.fresh-updated
+        background: var(--badge-updated)
+
+.status-badge
+    color: var(--ink-secondary)
+    background: var(--bg-subtle)
+    border: 1px solid var(--border)
+    &.status-local
+        color: #fff
+        background: var(--badge-stale)
+        border-color: var(--badge-stale)
+
+// Home Dashboard
+.home
+    margin: 0 0 24px
+
+.home-stats
+    display: grid
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr))
+    gap: 14px
+    margin-bottom: 22px
+
+.home-stat
+    padding: 16px 20px
+    border: 1px solid var(--border)
+    border-radius: var(--radius-md)
+    background: var(--bg-surface)
+    box-shadow: var(--shadow-sm)
+    strong
+        display: block
+        font-size: 1.75rem
+        font-weight: 750
+        line-height: 1.25
+        color: var(--ink)
+        letter-spacing: -0.02em
+        time
+            font-size: 1.15rem
+            font-weight: 650
+    span
+        display: block
+        margin-top: 2px
+        color: var(--ink-muted)
+        font-size: 0.86rem
+
+.home-grid
+    display: grid
+    grid-template-columns: minmax(0, 2fr) minmax(270px, 1fr)
+    gap: 20px
+    align-items: start
+    @media screen and (max-width: 840px)
+        grid-template-columns: minmax(0, 1fr)
+
+.last-visit
+    margin: 0 0 12px
+    border-left: 3px solid var(--badge-updated)
+    background: var(--bg-accent-soft)
+    color: var(--ink)
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0
+    padding: 8px 12px
+    font-size: 0.88rem
+
+.change-filters
+    display: flex
+    flex-wrap: wrap
+    gap: 6px
+    margin-bottom: 12px
+    button
+        padding: 4px 12px
+        border: 1px solid var(--border-strong)
+        border-radius: 999px
+        background: var(--bg-subtle)
+        color: var(--ink-secondary)
+        font: inherit
+        font-size: 0.84rem
+        font-weight: 500
+        cursor: pointer
+        &:hover
+            border-color: var(--link)
+            color: var(--link)
+        &[aria-pressed="true"]
+            background: var(--accent)
+            border-color: var(--accent)
+            color: var(--accent-ink)
+
+.change-days, .change-commits, .change-files, .folder-list, .folder-sublist, .article-list
+    list-style: none
+    margin: 0
+    padding: 0
+
+.change-day h3
+    margin: 18px 0 8px
+    padding-bottom: 4px
+    border-bottom: 1px solid var(--border)
+    color: var(--ink-muted)
+    font-size: 0.78rem
+    font-weight: 700
+    text-transform: uppercase
+    letter-spacing: 0.05em
+
+.change-commit
+    margin: 0 0 10px
+    padding: 8px 12px
+    border-left: 3px solid var(--border-strong)
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0
+    &.is-unseen
+        border-left-color: var(--badge-updated)
+        background: var(--bg-accent-soft)
+
+.change-commit-header
+    display: flex
+    flex-wrap: wrap
+    justify-content: space-between
+    gap: 4px 12px
+    margin-bottom: 5px
+
+.change-subject
+    color: var(--ink)
+    font-weight: 650
+
+.change-commit-meta
+    color: var(--ink-muted)
+    font-size: 0.82rem
+    white-space: nowrap
+
+.change
+    display: flex
+    flex-wrap: wrap
+    align-items: baseline
+    gap: 4px 8px
+    padding: 3px 0
+
+.change-badge
+    min-width: 64px
+    text-align: center
+    color: #fff
+    background: var(--badge-updated)
+
+.change-added .change-badge
+    background: var(--badge-new)
+.change-moved .change-badge, .change-renamed .change-badge
+    background: var(--badge-moved)
+.change-deleted .change-badge
+    background: var(--badge-removed)
+
+.change-title-gone
+    color: var(--ink-muted)
+    text-decoration: line-through
+
+.change-folder, .folder-list-meta
+    color: var(--ink-muted)
+    font-size: 0.83rem
+
+.folder-list > li
+    padding: 10px 0
+    border-bottom: 1px solid var(--border)
+    &:last-child
+        border-bottom: 0
+
+.folder-list-title
+    display: flex
+    align-items: center
+    gap: 6px
+    a
+        font-weight: 650
+
+.folder-sublist
+    margin: 6px 0 0 12px
+    font-size: 0.88rem
+    li
+        padding: 2px 0
+
+// Article 2-Column Reading Shell + Sticky TOC
+.article-shell
+    display: grid
+    grid-template-columns: minmax(0, 1fr)
+    gap: 28px
+    align-items: start
+    &.has-toc
+        @media screen and (min-width: 1060px)
+            grid-template-columns: minmax(0, 1fr) 250px
+
+article.article
+    margin: 0
+    padding: 0
+    background: transparent
+    border-radius: 0
+    min-width: 0
+
+.article-inner
+    background: var(--bg-surface)
+    border: 1px solid var(--border)
+    border-radius: var(--radius-md)
+    box-shadow: var(--shadow-sm)
+    overflow: visible
+
+.article-header
+    padding: 24px 32px 18px
+    border-bottom: 1px solid var(--border)
+    @media screen and (max-width: 640px)
+        padding: 18px 18px 14px
+
+.article-topbar
+    display: flex
+    flex-wrap: wrap
+    align-items: center
+    justify-content: space-between
+    gap: 10px 14px
+    margin-bottom: 14px
+
+.article-inner .article-header .article-meta
+    margin: 0
+    padding: 0
+    font-size: 0.85rem
+    color: var(--ink-muted)
+    .article-category
+        display: inline-flex
+        align-items: center
+        flex-wrap: wrap
+        gap: 6px
+        margin: 0
+        padding: 4px 10px
+        border-radius: var(--radius-sm)
+        border: 1px solid var(--border)
+        background: var(--bg-subtle)
+        color: var(--ink-muted)
+        a, a:visited
+            color: var(--ink-secondary)
+            font-weight: 500
+            &:hover
+                color: var(--link)
+
+.article-header .article-actions
+    display: flex
+    flex-wrap: wrap
+    align-items: center
+    gap: 6px
+    margin: 0
+    a.action-pill, a.action-pill:visited, button.action-pill, summary.action-pill
+        display: inline-flex
+        align-items: center
+        gap: 5px
+        margin: 0
+        padding: 5px 11px
+        border: 1px solid var(--border-strong)
+        border-radius: var(--radius-sm)
+        background: var(--bg-subtle)
+        color: var(--ink-secondary)
+        font-family: var(--font-sans)
+        font-size: 0.82rem
+        font-weight: 500
+        line-height: 1.3
+        cursor: pointer
+        text-decoration: none
+        list-style: none
+        &::-webkit-details-marker
+            display: none
+        &:hover, &:focus-visible
+            border-color: var(--link)
+            color: var(--link)
+            background: var(--bg-accent-soft)
+            text-decoration: none
+        &.is-copied
+            border-color: var(--badge-new)
+            background: var(--badge-new)
+            color: #fff
+    button.action-pill-accent
+        background: var(--accent)
+        border-color: var(--accent)
+        color: var(--accent-ink) !important
+        &:hover, &:focus-visible
+            opacity: 0.92
+            background: var(--accent)
+            color: var(--accent-ink) !important
+
+.agent-menu
+    position: relative
+
+.agent-menu-popover
+    position: absolute
+    right: 0
+    top: calc(100% + 6px)
+    z-index: 40
+    min-width: 245px
+    padding: 6px
+    background: var(--bg-elevated)
+    border: 1px solid var(--border-strong)
+    border-radius: var(--radius-sm)
+    box-shadow: var(--shadow-md)
+    display: flex
+    flex-direction: column
+    gap: 2px
+    a, a:visited, button
+        display: flex
+        align-items: center
+        gap: 8px
+        width: 100%
+        padding: 7px 10px
+        border: 0
+        border-radius: 5px
+        background: transparent
+        color: var(--ink)
+        font: inherit
+        font-size: 0.84rem
+        text-align: left
+        cursor: pointer
+        text-decoration: none
+        &:hover
+            background: var(--bg-hover)
+            color: var(--link)
+            text-decoration: none
+        code
+            font-size: 0.82em
+
+.article-title
+    margin: 0 0 12px
+    font-size: 1.95rem
+    font-weight: 750
+    line-height: 1.25
+    letter-spacing: -0.02em
+    color: var(--ink)
+    @media screen and (max-width: 640px)
+        font-size: 1.5rem
+
+.article-info
+    display: flex
+    flex-wrap: wrap
+    align-items: center
+    gap: 5px 16px
+    margin: 0 0 12px
+    color: var(--ink-muted)
+    font-size: 0.86rem
+    .fa
+        margin-right: 3px
+    a, a:visited
+        color: var(--link)
+        &:hover
+            color: var(--link-hover)
+
+.article-last-change
+    flex-basis: 100%
+
+.article-description
+    margin: 0 0 14px
+    font-size: 1.05rem
+    line-height: 1.55
+    color: var(--ink-secondary)
+
+.stale-notice
+    margin: 0 0 14px
+    padding: 10px 14px
+    border-left: 4px solid var(--badge-stale)
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0
+    background: var(--bg-stale)
+    color: var(--ink)
+    font-size: 0.9rem
+
+.article-tag-pills
+    display: flex
+    flex-wrap: wrap
+    gap: 6px
+    margin-top: 8px
+
+.tag-pill, .tag-pill:visited
+    display: inline-block
+    padding: 2px 10px
+    border: 1px solid var(--border)
+    border-radius: 999px
+    background: var(--bg-subtle)
+    color: var(--ink-secondary)
+    font-size: 0.78rem
+    line-height: 1.45
+    text-decoration: none
+    &:hover
+        border-color: var(--link)
+        color: var(--link)
+        background: var(--bg-accent-soft)
+        text-decoration: none
+
+.article-image
+    display: block
+    max-width: 220px
+    height: auto
+    margin: 14px 0 4px
+    border-radius: var(--radius-sm)
+    border: 1px solid var(--border)
+
+// Mobile Inline TOC
+.article-toc-mobile
+    margin-top: 16px
+    padding: 10px 14px
+    border: 1px solid var(--border)
+    border-radius: var(--radius-sm)
+    background: var(--bg-subtle)
+    @media screen and (min-width: 1060px)
+        display: none
+    summary
+        font-weight: 600
+        font-size: 0.9rem
+        color: var(--ink)
+        cursor: pointer
+    ol.toc, ol.toc-child
+        list-style: none
+        margin: 6px 0 0
+        padding-left: 0
+    ol.toc-child
+        padding-left: 14px
+    .toc-number
+        display: none
+    .toc-link, .toc-link:visited
+        display: block
+        padding: 3px 0
+        font-size: 0.88rem
+        color: var(--ink-secondary)
+
+// Desktop Sticky Right TOC
+.article-toc-aside
+    display: none
+    @media screen and (min-width: 1060px)
+        display: block
+
+.article-toc-sticky
+    position: sticky
+    top: 76px
+    max-height: calc(100vh - 96px)
+    overflow-y: auto
+    padding: 14px 16px
+    background: var(--bg-surface)
+    border: 1px solid var(--border)
+    border-radius: var(--radius-md)
+    box-shadow: var(--shadow-sm)
+
+.article-toc-heading
+    margin: 0 0 10px
+    font-size: 0.78rem
+    font-weight: 700
+    text-transform: uppercase
+    letter-spacing: 0.06em
+    color: var(--ink-muted)
+
+.article-toc-nav
+    ol.toc, ol.toc-child
+        list-style: none
+        margin: 0
+        padding: 0
+    ol.toc-child
+        padding-left: 12px
+    .toc-number
+        display: none
+    .toc-link, .toc-link:visited
+        display: block
+        padding: 4px 8px
+        border-left: 2px solid transparent
+        font-size: 0.84rem
+        line-height: 1.4
+        color: var(--ink-muted)
+        border-radius: 0 4px 4px 0
+        text-decoration: none
+        &:hover
+            color: var(--ink)
+            background: var(--bg-subtle)
+        &.is-active
+            border-left-color: var(--link)
+            color: var(--link)
+            background: var(--bg-accent-soft)
+            font-weight: 600
+
+// Article Body Prose
+.article-entry
+    padding: 24px 32px 32px
+    color: var(--ink)
+    line-height: 1.72
+    max-width: 82ch
+    @media screen and (max-width: 640px)
+        padding: 18px 18px 24px
+    h1, h2, h3, h4, h5, h6
+        display: block
+        color: var(--ink)
+        font-weight: 700
+        line-height: 1.3
+        scroll-margin-top: 78px
+        margin: 1.75em 0 0.65em
+    h2
+        font-size: 1.42rem
+        padding-bottom: 0.3em
+        border-bottom: 1px solid var(--border)
+    h3
+        font-size: 1.18rem
+    h4
+        font-size: 1.02rem
+    .heading-anchor, .heading-anchor:visited
+        margin-left: 8px
+        color: var(--ink-muted)
+        font-weight: 400
+        opacity: 0
+        text-decoration: none
+        transition: opacity 0.15s ease
+        &:focus-visible
+            opacity: 1
+    h2:hover .heading-anchor, h3:hover .heading-anchor, h4:hover .heading-anchor
+        opacity: 0.75
+        &:hover
+            opacity: 1
+            color: var(--link)
+    p
+        margin: 1em 0
+    ul
+        list-style: disc
+        margin: 0.9em 0
+        padding-left: 1.6em
+    ol
+        list-style: decimal
+        margin: 0.9em 0
+        padding-left: 1.6em
+    li
+        margin: 0.32em 0
+    img
+        display: block
+        max-width: 100%
+        height: auto
+        margin: 16px auto
+        border-radius: var(--radius-sm)
+        border: 1px solid var(--border)
+    blockquote
+        font-family: var(--font-sans)
+        font-size: 0.96rem
+        margin: 1.2em 0
+        padding: 12px 16px
+        border-left: 4px solid var(--link)
+        border-radius: 0 var(--radius-sm) var(--radius-sm) 0
+        background: var(--bg-subtle)
+        color: var(--ink-secondary)
+        p:first-child
+            margin-top: 0
+        p:last-child
+            margin-bottom: 0
+    hr
+        border: 0
+        border-top: 1px solid var(--border)
+        margin: 2em 0
+    sup
+        font-size: 0.75em
+        vertical-align: super
+        line-height: 0
+
+// Responsive Markdown Tables
+.article-entry .table-scroll
+    width: 100%
+    overflow-x: auto
+    margin: 1.25em 0
+    border: 1px solid var(--border)
+    border-radius: var(--radius-sm)
+    table
+        width: 100%
+        margin: 0
+        border-collapse: collapse
+        font-size: 0.92rem
+        th, td
+            padding: 9px 13px
+            border-bottom: 1px solid var(--border)
+            border-right: 1px solid var(--border)
+            text-align: left
+            vertical-align: top
+            &:last-child
+                border-right: 0
+        th
+            background: var(--bg-subtle)
+            color: var(--ink)
+            font-weight: 650
+            border-bottom: 2px solid var(--border-strong)
+            white-space: nowrap
+        tbody tr:nth-child(even)
+            background: var(--bg-subtle)
+        tbody tr:last-child td
+            border-bottom: 0
+
+// Code Blocks + Copy Code Toolbar
+.article-entry figure.highlight
+    position: relative
+    margin: 1.25em 0
+    border: 1px solid var(--pre-border)
+    border-radius: var(--radius-sm)
+    background: var(--pre-bg)
+    overflow: hidden
+    table
+        width: 100%
+        margin: 0
+        border-collapse: collapse
+    td
+        padding: 0
+        border: 0
+    .gutter
+        padding: 12px 10px 12px 14px
+        text-align: right
+        user-select: none
+        color: #6e7681
+        border-right: 1px solid rgba(255, 255, 255, 0.08)
+        pre
+            margin: 0
+            padding: 0
+            background: transparent
+            color: inherit
+    .code
+        padding: 12px 16px
+        overflow-x: auto
+        pre
+            margin: 0
+            padding: 0
+            background: transparent
+            color: var(--pre-ink)
+            font-family: var(--font-mono)
+            font-size: 0.86rem
+            line-height: 1.55
+
+.code-toolbar
+    display: flex
+    align-items: center
+    justify-content: space-between
+    gap: 8px
+    padding: 6px 12px
+    background: rgba(255, 255, 255, 0.04)
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08)
+
+.code-lang
+    font-family: var(--font-mono)
+    font-size: 0.72rem
+    text-transform: uppercase
+    letter-spacing: 0.05em
+    color: #8b949e
+
+.code-copy-btn
+    margin-left: auto
+    display: inline-flex
+    align-items: center
+    gap: 5px
+    padding: 3px 9px
+    border: 1px solid rgba(255, 255, 255, 0.16)
+    border-radius: 5px
+    background: rgba(255, 255, 255, 0.06)
+    color: #c9d1d9
+    font-family: var(--font-sans)
+    font-size: 0.76rem
+    cursor: pointer
+    &:hover
+        background: rgba(255, 255, 255, 0.14)
+        color: #fff
+    &.is-copied
+        background: var(--badge-new)
+        border-color: var(--badge-new)
+        color: #fff
+
+.code-wrap
+    position: relative
+    margin: 1.25em 0
+    pre
+        margin: 0
+        padding: 14px 16px
+        border-radius: var(--radius-sm)
+        background: var(--pre-bg)
+        color: var(--pre-ink)
+        border: 1px solid var(--pre-border)
+        overflow-x: auto
+        font-family: var(--font-mono)
+        font-size: 0.86rem
+        line-height: 1.55
+        code
+            background: transparent
+            color: inherit
+            padding: 0
+    .code-copy-floating
+        position: absolute
+        top: 8px
+        right: 8px
+
+// Footnotes & Article Footer Nav
+.article-entry .footnotes
+    margin-top: 2.2em
+    padding-top: 1em
+    border-top: 1px solid var(--border)
+    font-size: 0.88rem
+    color: var(--ink-secondary)
+    .footnotes-list
+        padding-left: 1.4em
+    .footnote-backref
+        margin-left: 4px
+
+.article-footer-nav
+    display: grid
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr))
+    gap: 14px 28px
+    background: var(--bg-subtle)
+    border-top: 1px solid var(--border)
+    border-radius: 0 0 var(--radius-md) var(--radius-md)
+    padding: 20px 32px 26px
+    @media screen and (max-width: 640px)
+        padding: 16px 18px 20px
+    h2
+        margin: 0 0 10px
+        color: var(--ink)
+        font-size: 0.96rem
+        font-weight: 700
+    .article-list li
+        padding: 5px 0
+        line-height: 1.4
+    .article-list-meta
+        display: block
+        color: var(--ink-muted)
+        font-size: 0.82rem
+
+// Category & Tag Timeline Pages (100% readable in both Light & Dark mode)
+.timeline-wrap
+    background: var(--bg-surface)
+    border: 1px solid var(--border)
+    border-radius: var(--radius-md)
+    padding: 22px 28px
+    margin: 0 0 24px
+    box-shadow: var(--shadow-sm)
+    @media screen and (max-width: 640px)
+        padding: 16px 18px
+
+.timeline-row
+    margin: 0
+    padding: 16px 0
+    border-bottom: 1px solid var(--border)
+    &:last-child
+        border-bottom: 0
+    .node
+        display: none
+    .content
+        margin: 0
+        padding: 0
+        background: transparent
+        border: 0
+        h1
+            margin: 0 0 6px
+            font-size: 1.38rem
+            font-weight: 700
+            line-height: 1.3
+            color: var(--ink)
+        h2
+            margin: 0 0 6px
+            font-size: 1.1rem
+            font-weight: 650
+            line-height: 1.35
+            display: flex
+            flex-wrap: wrap
+            align-items: center
+            gap: 6px
+        .article-meta
+            margin-top: 4px
+            color: var(--ink-secondary)
+            font-size: 0.92rem
+        .timeline-description
+            margin: 0 0 10px
+            color: var(--ink-secondary)
+            font-size: 0.94rem
+            line-height: 1.55
+
+.timeline-meta
+    display: flex
+    flex-wrap: wrap
+    align-items: center
+    gap: 8px 18px
+    font-size: 0.84rem
+    color: var(--ink-muted)
+    .timeline-meta-item
+        display: inline-flex
+        align-items: center
+        gap: 6px
+        color: var(--ink-muted)
+        a, a:visited
+            color: var(--link)
+            font-weight: 500
+            &:hover
+                color: var(--link-hover)
+    .timeline-meta-tags
+        display: inline-flex
+        flex-wrap: wrap
+        align-items: center
+        gap: 5px
+
+// All Articles Sortable Table
+.article-table-controls
+    display: flex
+    margin-bottom: 12px
+
+.article-table-scroll
+    overflow-x: auto
+
+.article-table
+    width: 100%
+    border-collapse: collapse
+    font-size: 0.9rem
+    th, td
+        padding: 10px 12px
+        border-bottom: 1px solid var(--border)
+        text-align: left
+        vertical-align: top
+    th
+        position: sticky
+        top: 0
+        background: var(--bg-subtle)
+        border-bottom: 2px solid var(--border-strong)
+        white-space: nowrap
+        button
+            padding: 0
+            border: 0
+            background: none
+            color: var(--ink)
+            font: inherit
+            font-weight: 650
+            cursor: pointer
+            &::after
+                content: " \f0dc"
+                font-family: FontAwesome
+                color: var(--ink-muted)
+        &[aria-sort="ascending"] button::after
+            content: " \f0de"
+            color: var(--link)
+        &[aria-sort="descending"] button::after
+            content: " \f0dd"
+            color: var(--link)
+    td time
+        white-space: nowrap
+    tbody tr:hover
+        background: var(--bg-subtle)
+    .numeric
+        text-align: right
+        font-variant-numeric: tabular-nums
+    .fresh-badge, .status-badge
+        margin-left: 5px
+        white-space: normal
+
+.article-table-tags, .article-table-folder
+    color: var(--ink-muted)
+    font-size: 0.82rem
+    margin-top: 2px
+
+// Footer
+#footer
+    margin-top: 24px
+    border-top: 1px solid var(--border)
+    padding-top: 18px
+    .outer
+        padding: 0
+        max-width: none
+    #footer-info
+        display: flex
+        flex-wrap: wrap
+        justify-content: space-between
+        gap: 8px 20px
+        padding: 0 0 28px
+        color: var(--ink-muted)
+        font-size: 0.84rem
+        a, a:visited
+            color: var(--ink-secondary)
+            margin-left: 6px
+            &:hover
+                color: var(--link)
+
+@media screen and (max-width: 720px)
+    .site-header-inner
+        padding: 10px 14px
+    .search-trigger
+        min-width: auto
+        .search-trigger-label
+            display: none
+    #container > .outer
+        padding: 0 12px
+        margin-top: 16px
+    .wiki-panel
+        padding: 0 14px 16px
+    .wiki-panel-header
+        margin: 0 -14px 14px
+        padding: 12px 14px

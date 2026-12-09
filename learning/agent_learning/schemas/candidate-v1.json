@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agent-learning:candidate:1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}$"
+    },
+    "recorded_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "project": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}$"
+    },
+    "classification": {
+      "enum": [
+        "synthetic",
+        "public",
+        "personal-sanitized"
+      ]
+    },
+    "data_use": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "collection_authorized": {
+          "const": true
+        },
+        "sanitized": {
+          "const": true
+        },
+        "training_allowed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "collection_authorized",
+        "sanitized",
+        "training_allowed"
+      ]
+    },
+    "configuration": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "agent": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "model": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "skill_revision": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "prompt_revision": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "retrieval": {
+          "enum": [
+            "none",
+            "wiki-search",
+            "project-context",
+            "targeted",
+            "responses",
+            "central-experience"
+          ]
+        },
+        "software": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "maxItems": 30
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20
+            },
+            "adapter_revision": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            }
+          },
+          "required": [
+            "limit",
+            "adapter_revision"
+          ]
+        }
+      },
+      "required": [
+        "agent",
+        "model",
+        "skill_revision",
+        "prompt_revision",
+        "retrieval",
+        "software",
+        "parameters"
+      ]
+    },
+    "configuration_sha256": {
+      "type": "string",
+      "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$"
+    },
+    "purpose": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 700
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}$"
+          },
+          "kind": {
+            "enum": [
+              "test",
+              "human-review",
+              "runtime",
+              "source",
+              "artifact"
+            ]
+          },
+          "ref": {
+            "type": "string",
+            "maxLength": 350,
+            "pattern": "^(?:https://(?:wiki\\.internal|github\\.com)/[^\\s?#@]+|sha256:[a-f0-9]{64})$"
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 700
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "ref",
+          "summary"
+        ]
+      },
+      "maxItems": 30
+    }
+  },
+  "required": [
+    "schema_version",
+    "id",
+    "recorded_at",
+    "classification",
+    "data_use",
+    "configuration",
+    "configuration_sha256",
+    "purpose",
+    "evidence"
+  ]
+}

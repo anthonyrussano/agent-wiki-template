@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230969da'/%3E%3Cpolyline points='26 16 21 16 18 25 13 7 10 16 6 16' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <title>Agent Learning &amp; Codex Telemetry</title>
+  <link rel="stylesheet" href="/static/dashboard.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+          </svg>
+        </span>
+        <div>
+          <h1 class="brand-title">Agent Learning</h1>
+          <div class="brand-subtitle" id="service-subtitle">Codex &amp; Multi-Agent Telemetry · Read-only LAN Dashboard</div>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <label class="control-group">
+          <span>Scope</span>
+          <select id="filter-classification" aria-label="Filter by record classification">
+            <option value="real" selected>Real sessions</option>
+            <option value="">All records</option>
+            <option value="synthetic">Synthetic only</option>
+          </select>
+        </label>
+        <label class="control-group">
+          <span>Project</span>
+          <select id="filter-project" aria-label="Filter by project">
+            <option value="">All projects</option>
+          </select>
+        </label>
+        <label class="control-group">
+          <span>Window</span>
+          <select id="filter-days" aria-label="Time window">
+            <option value="">All time</option>
+            <option value="7">Last 7 days</option>
+            <option value="30" selected>Last 30 days</option>
+            <option value="90">Last 90 days</option>
+          </select>
+        </label>
+        <button id="btn-refresh" class="btn" type="button" title="Refresh data">Refresh</button>
+        <a id="wiki-link" class="btn btn-link" href="https://wiki.internal/" target="_blank" rel="noopener">Agent Wiki ↗</a>
+        <button id="btn-theme" class="btn btn-icon" type="button" aria-label="Toggle theme" title="Toggle light/dark theme">◐</button>
+      </div>
+    </div>
+
+    <nav class="tabs" aria-label="Dashboard sections">
+      <div class="tabs-inner">
+        <button type="button" class="tab is-active" data-tab="overview">Overview &amp; Impact</button>
+        <button type="button" class="tab" data-tab="episodes">Sessions &amp; Episodes <span class="tab-count" id="tab-count-episodes">0</span></button>
+        <button type="button" class="tab" data-tab="review">Review Queue <span class="tab-count" id="tab-count-review">0</span></button>
+        <button type="button" class="tab" data-tab="experiments">Experiments <span class="tab-count" id="tab-count-experiments">0</span></button>
+        <button type="button" class="tab" data-tab="audit">Audit Log</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div id="error-banner" class="banner banner-error" hidden></div>
+    <div id="trust-banner" class="banner banner-info">
+      Read-only analytics over sanitized personal episodes. Stored records are untrusted contextual evidence; human acceptance and exports stay operator-only over SSH.
+    </div>
+
+    <!-- TAB: OVERVIEW -->
+    <section id="panel-overview" class="tab-panel">
+      <div class="kpi-grid" id="kpi-grid"></div>
+
+      <section class="card impact-card">
+        <div class="card-header">
+          <div>
+            <h2>Wiki &amp; Learning Retrieval Impact</h2>
+            <p class="card-sub">Comparing sessions that consulted Agent Wiki / Agent Learning against unassisted sessions</p>
+          </div>
+          <span class="pill pill-neutral" id="impact-badge">Cohort comparison</span>
+        </div>
+        <div class="impact-grid" id="impact-grid"></div>
+        <p id="impact-note" class="card-sub impact-note" hidden></p>
+      </section>
+
+      <div class="two-col">
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 id="daily-title">Daily Token Usage &amp; Sessions</h2>
+              <p class="card-sub" id="daily-subtitle">Stacked non-cached input, cached input (prompt cache hits), and output tokens</p>
+            </div>
+            <div class="legend" id="daily-legend">
+              <span class="legend-item"><i class="dot dot-uncached"></i> Uncached in</span>
+              <span class="legend-item"><i class="dot dot-cached"></i> Cached in</span>
+              <span class="legend-item"><i class="dot dot-output"></i> Output</span>
+            </div>
+          </div>
+          <div id="chart-daily" class="chart-host"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2>4-Axis Verification Trust Matrix</h2>
+              <p class="card-sub">Separating agent self-reports from automated tests, runtime checks, and human review</p>
+            </div>
+          </div>
+          <div id="chart-verification" class="bars-host"></div>
+        </section>
+      </div>
+
+      <div class="two-col">
+        <section class="card">
+          <div class="card-header">
+            <h2>Model Efficiency &amp; Estimated API Cost</h2>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="table-models">
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th class="num">Sessions</th>
+                  <th class="num">Verified</th>
+                  <th class="num">Total Tokens</th>
+                  <th class="num">Cache Hit</th>
+                  <th class="num">API-Equiv Cost</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2>Failure Taxonomy &amp; Tool Reliability</h2>
+          </div>
+          <div id="chart-failures" class="bars-host"></div>
+          <h3 class="sub-heading">Top Tools</h3>
+          <div class="table-wrap">
+            <table class="data-table" id="table-tools">
+              <thead>
+                <tr>
+                  <th>Tool</th>
+                  <th class="num">Calls</th>
+                  <th class="num">Errors</th>
+                  <th class="num">Error Rate</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <section class="card">
+        <div class="card-header">
+          <h2>Breakdown by Project</h2>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="table-projects">
+            <thead>
+              <tr>
+                <th>Project</th>
+                <th class="num">Episodes</th>
+                <th class="num">Verified</th>
+                <th class="num">With Failures</th>
+                <th class="num">Total Tokens</th>
+                <th class="num">Cache Hit</th>
+                <th class="num">Est. Cost</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <!-- TAB: EPISODES -->
+    <section id="panel-episodes" class="tab-panel" hidden>
+      <section class="card">
+        <div class="card-header">
+          <h2>Session &amp; Episode Explorer</h2>
+          <span class="card-sub" id="episodes-summary"></span>
+        </div>
+        <div class="filter-bar">
+          <input id="ep-search" class="input" type="search" placeholder="Search summaries, IDs, approaches, tools…">
+          <select id="ep-model" class="select" aria-label="Filter by model"><option value="">All models</option></select>
+          <select id="ep-workflow" class="select" aria-label="Filter by workflow"><option value="">All workflows</option></select>
+          <select id="ep-outcome" class="select" aria-label="Filter by outcome">
+            <option value="">All outcomes</option>
+            <option value="success">Success</option>
+            <option value="partial">Partial</option>
+            <option value="failure">Failure</option>
+            <option value="unknown">Unknown</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table data-table-clickable" id="table-episodes">
+            <thead>
+              <tr>
+                <th>Recorded</th>
+                <th>Episode &amp; Summary</th>
+                <th>Project</th>
+                <th>Agent / Model</th>
+                <th>Verification</th>
+                <th class="num">Tokens</th>
+                <th class="num">Cache</th>
+                <th class="num">Duration</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <button id="ep-prev" class="btn" type="button">← Previous</button>
+          <span id="ep-page-info" class="card-sub"></span>
+          <button id="ep-next" class="btn" type="button">Next →</button>
+        </div>
+      </section>
+    </section>
+
+    <!-- TAB: REVIEW QUEUE -->
+    <section id="panel-review" class="tab-panel" hidden>
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2>Human Review Queue</h2>
+            <p class="card-sub" id="review-queue-subtitle">Episodes awaiting human acceptance. Autonomous agents cannot self-approve.</p>
+          </div>
+          <span class="pill pill-neutral" id="review-mode-badge">Checking review mode…</span>
+        </div>
+        <div id="review-setup-hint" class="banner banner-info" hidden>
+          Web human review is currently disabled on this server. To enable passphrase-verified Approve/Reject buttons here, run on your learning host:
+          <code>sudo docker exec -it --user 0 agent-learning-learning-1 python -m agent_learning set-reviewer-passphrase --output /run/learning/reviewer.json --uid 10001 --gid 10001</code>
+          (or on the host into <code>/etc/agent-learning/auth/reviewer.json</code>).
+        </div>
+        <div id="review-list" class="review-list"></div>
+      </section>
+    </section>
+
+    <!-- TAB: EXPERIMENTS -->
+    <section id="panel-experiments" class="tab-panel" hidden>
+      <div class="two-col">
+        <section class="card">
+          <div class="card-header">
+            <h2>Experiments</h2>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="table-experiments">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Kind / Retrieval</th>
+                  <th>Dataset</th>
+                  <th class="num">Correctness</th>
+                  <th class="num">Recall</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2>Comparisons</h2>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="table-comparisons">
+              <thead>
+                <tr>
+                  <th>Comparison</th>
+                  <th>Baseline → Candidate</th>
+                  <th>Status</th>
+                  <th>Deltas</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- TAB: AUDIT -->
+    <section id="panel-audit" class="tab-panel" hidden>
+      <section class="card">
+        <div class="card-header">
+          <h2>Append-Only Ingest Audit Trail</h2>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="table-audit">
+            <thead>
+              <tr>
+                <th class="num">#</th>
+                <th>Recorded (UTC)</th>
+                <th>Actor</th>
+                <th>Action</th>
+                <th>Kind</th>
+                <th>Record ID</th>
+                <th>SHA-256</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <!-- Episode Detail Slide-Over Drawer -->
+  <div id="drawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
+    <div class="drawer-backdrop" id="drawer-backdrop"></div>
+    <aside class="drawer-panel">
+      <div class="drawer-header">
+        <div>
+          <h2 id="drawer-title">Episode Detail</h2>
+          <div class="drawer-meta" id="drawer-meta"></div>
+        </div>
+        <button id="drawer-close" class="btn btn-icon" type="button" aria-label="Close detail">✕</button>
+      </div>
+      <div id="drawer-body" class="drawer-body"></div>
+    </aside>
+  </div>
+
+  <!-- Human Review Modal -->
+  <div id="review-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="review-modal-title" hidden>
+    <div class="modal-backdrop" id="review-modal-backdrop"></div>
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <h2 id="review-modal-title">Record Human Review</h2>
+          <div class="card-sub mono" id="review-modal-episode"></div>
+        </div>
+        <button id="review-modal-close" class="btn btn-icon" type="button" aria-label="Close review modal">✕</button>
+      </div>
+      <form id="review-form" class="modal-body">
+        <div id="review-modal-context" class="review-context"></div>
+        <div id="review-modal-error" class="banner banner-error" hidden></div>
+        <div class="field">
+          <label for="review-decision">Decision</label>
+          <select id="review-decision" required>
+            <option value="approved">Approve (human acceptance passed)</option>
+            <option value="rejected">Reject (human acceptance failed)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="review-summary">Review rationale / evidence note (sanitized, 5–600 chars)</label>
+          <textarea id="review-summary" class="input" rows="3" minlength="5" maxlength="600" required placeholder="Verified automated test output and implementation scope match the recorded outcome."></textarea>
+        </div>
+        <div class="field" id="review-passphrase-field">
+          <label for="review-passphrase">Human reviewer passphrase</label>
+          <input id="review-passphrase" class="input" type="password" autocomplete="off" required placeholder="Enter host-configured reviewer passphrase">
+          <label class="checkbox-row">
+            <input id="review-remember-tab" type="checkbox">
+            <span>Remember passphrase in this browser tab only (cleared when tab closes)</span>
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn" id="review-cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="review-submit">Record Decision</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/dashboard.js" defer></script>
+</body>
+</html>

@@ -9,8 +9,8 @@ This template contains **seven small demonstration articles** and fictional supp
 Docker Engine/Desktop with Compose is all you need on the hosting machine. Build from a full Git clone so article dates and revision counts include the complete history.
 
 ```bash
-git clone git@github.com:anthonyrussano/agent-wiki.git
-cd agent-wiki
+git clone git@github.com:anthonyrussano/agent-wiki-template.git my-agent-wiki
+cd my-agent-wiki
 docker compose up -d --build
 docker compose ps
 ```
@@ -35,18 +35,19 @@ node source/bin/setup.js \
 
 Replace `TEAM`, `REPOSITORY` and `wiki.internal` with your actual repository and LAN hostname/IP. This edits local YAML and clears Hexo's generated render cache so links pick up the new URL/root. Add `--dry-run` to check the derived root without writing files. Use `--branch BRANCH_NAME` if your source branch differs from `main`, and update the CI branch filter accordingly.
 
-`source/_config.yml` contains the site identity, `url` and `root`. `source/content/_data/resources.yml` contains the source repository and branch. The default site address is `http://localhost:8080` with `root: /`; the repository default is `anthonyrussano/agent-wiki`. Configure your actual reader-facing address before a shared deployment so canonical links and agent exports name the correct host.
+`source/_config.yml` contains the site identity, `url` and `root`. `source/content/_data/resources.yml` contains the source repository and branch. The default site address is `http://localhost:8080` with `root: /`; the repository default is `example-org/agent-wiki`. Configure your actual reader-facing address before a shared deployment so canonical links and agent exports name the correct host.
 
 ## What is included
 
-- A responsive wiki theme with nested category navigation, keyword pages, article outlines, code highlighting, and a searchable article catalog.
-- Search by title, body, heading or tag, with `"exact phrases"`, `-exclude`, `tag:Documentation`, `in:"Active Projects"` and `title:overview`. Press `/` to focus search.
-- Created/updated dates, revision counts, last commit, change feed, freshness badges and stale-content notices derived from Git history. Full history is needed for accurate metadata; an uncommitted starter has no revision history yet.
-- Related articles, backlinks, project overviews, a sortable **All articles** table, and GitHub **New**, **Edit**, **History**, and **Source** actions.
-- Agent-readable indexes, JSON metadata, and per-article Markdown alongside the HTML site.
-- A local CLI to search, load project context, scaffold articles and lint content.
-- Contributor and agent instructions that encourage evidence, reproducible procedures and explicit limitations.
-- Source and container validation in GitHub Actions; hosting stays on your own machine or LAN.
+- A modernized responsive wiki theme with a light/dark theme toggle, self-contained CSS-variable design system, two-column article shell with sticky TOC scrollspy, heading anchors, copy-code toolbars, **Copy Markdown**, and a **For Agents** export popover.
+- Modal search (`⌘K` or `/`) with exclusive single-select quick-filter chips, an explicit **Clear** button, and syntax support for `"exact phrases"`, `-exclude`, `tag:Documentation`, `in:"Active Projects"`, and `title:overview`.
+- Created/updated dates, revision counts, last commit, change feed, freshness badges, and stale-content notices derived from Git history. Full history is needed for accurate metadata; an uncommitted starter has no revision history yet.
+- Related articles, backlinks, project overviews, a sortable **All articles** table, high-contrast category/tag timelines, and GitHub **New**, **Edit**, **History**, and **Source** actions.
+- Agent-readable indexes (`llms.txt`, `llms-full.txt`, `api/articles.json`, `api/changes.json`, `search.json`, and per-article `index.md` served as `text/markdown` with Nginx gzip compression).
+- A local and remote CLI (`source/bin/wiki.js`) to search, load project context, list `tags` and `stats`, scaffold articles, lint content, check corpus `health`, and archive cited research sources with `ingest` into `source/data/ingest-log.md`.
+- **Agent Learning Loop (`learning/`)**: an optional private LAN/VPN SQLite experience registry, embedded web analytics dashboard, configurable human review (`trusted-lan`, `passphrase`, or `disabled`), privacy-safe local Codex rollout telemetry (`inspect-codex`, `draft-episode`), holdout evaluation/comparison harness, and an offline demo preview (`agent-learning ui --seed-demo`).
+- **Canonical Agent Skills (`.agents/skills/`, symlinked in `.claude/skills/`)**: reusable skill bundles for `agent-wiki-documentation`, `agent-wiki-research`, `agent-learning`, and `agent-wiki-triage`, validated by `scripts/validate-skills.py` and `tests/skills/`.
+- Scoped source, skill, learning, and container validation in GitHub Actions (`scripts/ci-change-scope.py`); hosting stays on your own machine or LAN.
 
 **Keywords are article `tags`.** The site-wide `keywords` list in `source/_config.yml` is separate from article tagging. There is no additional article `keywords` field. Keyword definitions live in `source/content/_data/description.yml`.
 
@@ -97,8 +98,11 @@ Search before writing, and load the owning project's context:
 ```bash
 node source/bin/wiki.js search "topic exact error"
 node source/bin/wiki.js projects
+node source/bin/wiki.js tags
+node source/bin/wiki.js stats
 node source/bin/wiki.js context "Example Knowledge Base"
 node source/bin/wiki.js recent --days 14
+node source/bin/wiki.js health
 node source/bin/wiki.js new --title "Your Project Access Review" \
   --project "Your Project" --tags "Documentation" \
   --description "Scope, findings and follow-up for the access review."
@@ -116,6 +120,47 @@ Use portable links in articles:
 For images, `image: img/your-image.svg` in front matter and `{% img /img/your-image.svg "Title" "Descriptive alt text" %}` in the body follow the site root. Avoid hardcoded hostnames or deployment prefixes in article links. Downloadable Markdown should end in `.md.txt` so Hexo copies it as text.
 
 To start with no samples, remove the **seven sample `.md` files**, their now-empty folders, `source/content/artifacts/agent-wiki-markdown-showcase/`, and `source/content/img/sample-knowledge-flow.svg`. Keep the extensionless `_posts/template` and the favicon. Add your first real article, update the keyword descriptions, then lint, build and verify. Keep a project overview linked to its supporting articles as your collection grows.
+
+
+## Agent Learning Loop and Dashboard (optional)
+
+`learning/` provides a self-hosted private experience service, analytics dashboard, and local Codex session telemetry CLI. Private session records stay in SQLite outside Git and static wiki exports.
+
+Try the web dashboard locally with synthetic demo data (loopback only, no server setup required):
+
+```bash
+PYTHONPATH=learning python3 -m agent_learning ui --seed-demo --port 8787
+```
+
+Inspect local Codex CLI rollout files without uploading raw prompts or tool outputs:
+
+```bash
+PYTHONPATH=learning python3 -m agent_learning inspect-codex --format table --days 30
+PYTHONPATH=learning python3 -m agent_learning draft-episode   --codex-log ~/.codex/sessions/PATH/rollout.jsonl   --workflow implementation   --summary "Sanitized task summary" > /tmp/episode.json
+```
+
+Key capabilities under `learning/`:
+
+- **Analytics web dashboard (`GET /`, `/v1/dashboard`, `/v1/records`, `/v1/audit`)**: visualizes the four verification axes (agent-reported, automated, human, runtime), token/cache/cost efficiency, Wiki/Learning retrieval impact, model and project rollups, and the append-only audit trail.
+- **Configurable web human review (`POST /v1/reviews`)**: supports `LEARNING_WEB_REVIEW_MODE=trusted-lan` (direct Approve/Reject on a single-operator LAN/VPN), `passphrase` (default, backed by `set-reviewer-passphrase`), or `disabled` (SSH `offline-review` only). Ordinary agent ingest endpoints (`POST /v1/episodes`, `POST /v1/feedback`) cannot self-approve human outcomes.
+- **Wiki navigation link**: set `learning_url` in `source/themes/wiki/_config.yml` (for example `https://learning.internal/`) to display a **Learning** link in the wiki top navbar and footer.
+- **Container & deploy templates**: `learning/Dockerfile`, `learning/deploy/compose.yml` (token auth), `learning/deploy/compose.trusted-lan.yml` (Caddy Unix-socket trusted-LAN mode), `learning/deploy/release.py`, and `learning/deploy/backup.sh`.
+
+## Canonical Agent Skills
+
+Reusable skill bundles live in `.agents/skills/` with `.claude/skills/` symlinks:
+
+- `agent-wiki-documentation`: capture durable, evidence-backed documentation and validate changes.
+- `agent-wiki-research`: primary-source deep dives with archived source artifacts and `source/data/ingest-log.md` coverage.
+- `agent-learning`: global task-start retrieval and sanitized personal session capture.
+- `agent-wiki-triage`: corpus gap review and dated briefing generation.
+
+Validate skill bundles and CI routing locally:
+
+```bash
+python3 scripts/validate-skills.py
+python3 -m unittest discover -s tests/skills -v
+```
 
 ## Reading with an agent
 
@@ -231,6 +276,8 @@ Node.js 24 and npm are needed outside Docker for the CLI and live editing previe
 npm --prefix source ci
 npm --prefix source test
 node source/bin/wiki.js lint --all --strict
+python3 scripts/validate-skills.py
+python3 -m unittest discover -s tests/skills -v
 npm --prefix source run clean
 npm --prefix source run build
 npm --prefix source run verify
